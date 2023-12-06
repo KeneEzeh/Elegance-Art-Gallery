@@ -37,3 +37,9 @@ export const dateDiff = (inputDate1: string, inputDate2: string) => {
 
 	return `${hours}h ${minutes}m`;
 };
+
+export const formatDateByYear = (inputDate) => {
+	const options: { [key: string]: string } = { month: "long", day: "numeric", year: "numeric" };
+	const formattedDate = new Date(inputDate).toLocaleDateString("en-US", options);
+	return formattedDate;
+};

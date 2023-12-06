@@ -1,130 +1,190 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import styled from "styled-components";
 import { loveIcon, marisPic, arrowLeft } from "../../assets/dashboard";
 import artist1 from "../../assets/dashboard/pics/artist1.png";
-
+import { numberWithCommas } from "./utils";
 import { Link, useParams } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
 import BidForm from "./BidForm";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import { toast } from "react-toastify";
+import axios from "../../Service/axios";
+import { useDispatch, useSelector } from "react-redux";
+import { UserActions } from "../../store/user";
+
 
 const Bid = () => {
-	const { liveArtwork } = useContext(ProductContext);
-	const { productId } = useParams();
+  const dispatch = useDispatch();
+  const { productId } = useParams();
+  const [bids, setBids] = useState([]) as any
+  const bidUser = useSelector((state) => state.user.bids);
+  const loader = useSelector((state) => state.user.loading);
+  const [load, setLoad] = useState(loader)
+  console.log(bidUser)
+  // console.log("bid live", liveArtwork);
+  // console.log("bid id", productId);
+  const [artId, setArtId] = useState("")
+  const { liveArtwork } = useContext(ProductContext);
 
-	console.log("bid live", liveArtwork);
-	console.log("bid id", productId);
+  const data = liveArtwork.find((p) => p.id === productId);
+  console.log(data?.artwork, "message");
+  // const runner = () => {
+  //   axios
+  //       .get(`http://localhost:5000/artwork/list-bids/${artId}`)
+  //       .then((res) =>{
+  //         console.log("Finally...", res.data);
+  //         // Handle the response as needed
+  //       })
+  // }
+  if (!data) {
+    // toast.error("Artwork not found");
+  }
+  console.log(data?.artworkId)
+  useEffect(()=>{
+    
+    // runner()
+    setArtId(data?.artworkId)
+    console.log(data?.artworkId)
+    console.log(productId)
+    const response = axios
+        .get(`http://localhost:5000/artwork/list-bids/${data?.artworkId}`)
+        .then((res)=>{
+          console.log("response data", res.data);
+          dispatch(UserActions.getBids(res.data))
+          setBids(data.artwork.bid)
+          // Handle the response as needed
+        })
+        console.log(response)
 
-	const data = liveArtwork.find((p) => p.id === productId);
+  },[data?.artworkId, loader])
 
-	if (!data) {
-		toast.error("Artwork not found");
-	}
+  const options: any = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  const options2: any = { hour: '2-digit', minute: '2-digit' };
+  const time = bids.map((bid)=> new Date(bid.createdAt).toLocaleString('en-GB', options2))
+  const today = new Date();
 
-	console.log("clickedAuction", data);
+  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+  const year = today.getFullYear();
 
-	const { startingPrice, currentPrice, startDate, endDate, bidders, artwork } = data;
-	const { artName, price, imageUrl, artist, likes, description, category } = artwork;
-	const { address, firstname, surname } = artist;
+  const formattedDate = `${day}/${month}/${year}`;
 
-	return (
-		<div>
-			<Link to="/dashboard/auction">
-				<img src={arrowLeft} alt="" style={{ margin: "10px 20px", cursor: "pointer" }} />
-			</Link>
-			<DetailContainer>
-				<DetailInfo>
-					<img src={imageUrl} alt="" />
-					<BidForm price={price} />
-				</DetailInfo>
-				<DetailInfo>
-					<FlexIcon>
-						<img src={loveIcon} alt="Love icon" />
-						<span>{likes}</span>
-					</FlexIcon>
-					<h3>{artName}</h3>
-					<p>{description}</p>
-					<Table>
-						<tr>
-							<TableHeader>Artist</TableHeader>
-							<TableHeader>Location</TableHeader>
-							<TableHeader>Category</TableHeader>
-						</tr>
-						<tr>
-							<td style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-								<ProfileAvatar src={marisPic} alt="Profile" />
-								<span>{firstname}</span>
-							</td>
-							<td>{address}</td>
-							<td>{category}</td>
-						</tr>
-					</Table>
-					<div>
-						<h3 style={{ color: "#888888" }}>Bids</h3>
-						<BidsDiv>
-							<EachBid>
-								<ProfileAvatar src={artist1} alt="Profile" />
-								<div style={{ display: "flex", alignItems: "end", gap: "10px" }}>
-									<span style={{ color: "#888888" }}>
-										Bid <br /> by
-									</span>
-									<span>
-										N6,000 <br /> Idy
-									</span>
-									<span style={{ color: "#888888" }}>13:25</span>
-								</div>
-							</EachBid>
-						</BidsDiv>
-					</div>
-				</DetailInfo>
-			</DetailContainer>
-		</div>
-	);
+  const sortedBids = bids.sort((a, b) => new Date(b.bidTime) - new Date(a.bidTime));
+  console.log(sortedBids)
+
+
+  return (
+    <div>
+      <Link to="/dashboard/auction">
+        <img
+          src={arrowLeft}
+          alt=""
+          style={{ margin: "10px 20px", cursor: "pointer" }}
+        />
+      </Link>
+      <DetailContainer>
+        <DetailInfo>
+          <img src={data?.artwork?.imageUrl} alt="" />
+          <BidForm price={ data?.currentPrice || data?.startingPrice} auctionId={data?.id || ""} />
+        </DetailInfo>
+        <DetailInfo>
+          <FlexIcon>
+            <img src={loveIcon} alt="Love icon" />
+            <span>{data?.likes || 0}</span>
+          </FlexIcon>
+          <h3>{data?.artwork?.artName || ""}</h3>
+          <p>{data?.artwork?.description || ""}</p>
+          <Table>
+            <tr>
+              <TableHeader>Artist</TableHeader>
+              <TableHeader>Location</TableHeader>
+              <TableHeader>Category</TableHeader>
+            </tr>
+            <tr>
+              <td style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                <ProfileAvatar src={data?.artwork?.artist.profilePic || marisPic} alt="Profile" />
+                <span>{data?.artwork?.artist?.firstname}</span>
+              </td>
+              <td>{data?.artwork?.artist?.address || ""}</td>
+              <td>{data?.artwork?.category || ""}</td>
+            </tr>
+          </Table>
+          <div>
+            <h3 style={{ color: "#888888" }}>Bids</h3>
+            <BidsDiv>
+              {bids && bids.map((item,index) => (
+
+              <EachBid key={item.id}>
+                <ProfileAvatar src={item.user.profilePic || marisPic} alt="Profile" />
+                <div
+                  style={{ display: "flex", alignItems: "end", gap: "20px", width:"100%", padding:"5px" }}
+                >
+                  <span style={{ color: "#888888" }}>
+                    Total <br /> by
+                  </span>
+                  <span>
+                    N{numberWithCommas(item.price)} <br /> {item.user.firstname +" "+ item.user.surname}
+                  </span>
+                  <span style={{ color: "#888888" }}>
+                    { formattedDate == new Date(item.bidTime).toLocaleDateString("en-GB") ? time[index] : new Date(item.bidTime).toLocaleDateString("en-GB",options)}</span>
+                </div>
+              </EachBid>
+              ))}
+            </BidsDiv>
+          </div>
+        </DetailInfo>
+      </DetailContainer>
+    </div>
+  );
 };
 
 export default Bid;
 
 const DetailContainer = styled.div`
-	display: flex;
-	justify-content: space-between;
-	margin: 20px;
-	gap: 30px;
+  display: flex;
+  justify-content: space-between;
+  margin: 20px;
+  gap: 30px;
 
-	@media (max-width: 768px) {
-		flex-direction: column;
-	}
+  @media (max-width: 768px) {
+    flex-direction: column;
+    width: 180%;
+  }
 `;
 
 const DetailInfo = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-	/* flex: 1; */
-	width: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* flex: 1; */
+  width: 50%;
 
-	p {
-		color: #4f4f4f;
-	}
+  p {
+    color: #4f4f4f;
+  }
 `;
 
 const Table = styled.table`
-	margin: 20px 0;
+  margin: 20px 0;
 `;
 
 const TableHeader = styled.th`
-	text-align: left;
-	padding: 5px 0;
-	color: #888888;
+  text-align: left;
+  padding: 5px 0;
+  color: #888888;
 `;
 
 const BidsDiv = styled.div`
-	margin: 20px 0;
+  margin: 20px 0;
 `;
 
 const EachBid = styled.div`
-	display: flex;
-	gap: 5px;
-	align-items: center;
-	text-align: center;
+  width: 100%;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+  margin: 5px 0px;
+  padding: 2px 0px;
+  border-bottom: solid 2px #e0dcdc;
 `;

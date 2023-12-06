@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Card } from "./helper/Card";
 import { useNavigate } from "react-router-dom";
 import { ArtistSection, ContentSection, FeaturedSection } from "./helper/styles";
-import { artists } from "./data/index";
+// import { artists } from "./data/index";
 import { landscape, portrait, ancient, modern, oilAndCanvas, penAndInk, nature, digitalPainting } from "../../assets/dashboard/category/index";
+import { ProductContext } from "../../Service/contextApi/ProductProvider";
 
 interface ICategory {
 	name: string;
@@ -22,11 +23,17 @@ const categories = [
 
 const Main = () => {
 	const [category, setCategory] = useState<ICategory[]>([]);
+	const { artists,fetchArtworks } = useContext(ProductContext);
+
 	const navigate = useNavigate();
 
 	useEffect(() => {
 		setCategory(categories);
 	}, [category]);
+
+	useEffect(() => {
+		fetchArtworks();
+	})
 
 	const getArts = (name: string) => {
 		navigate(`/dashboard/artList/${name}`);
@@ -55,9 +62,10 @@ const Main = () => {
 			<ContentSection>
 				<h3>Popular Artists</h3>
 				<ArtistSection>
-					{artists.map((cat, index) => (
-						<Card key={index} image={cat.img} title={cat.name} />
-					))}
+					{/* {artists.map((artist, index) => (
+						<Card key={index} image={artist.img} title={artist.name} />
+					))} */}
+					{artists.length > 0 && artists.map((artist, index) => <Card key={index} image={artist.profilePic as string} title={artist.firstname as string} />)}
 				</ArtistSection>
 			</ContentSection>
 		</>

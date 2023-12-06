@@ -16,6 +16,9 @@ import time from "./time.svg";
 import calendar from "./calendar.svg";
 import logout from "./logout.svg";
 import setting from "./setting.svg";
+import showroom from "./showroom.svg";
+import fileupload from "./fileupload.svg";
+import dp from "./dp.png"
 
 export {
 	logo,
@@ -36,4 +39,7 @@ export {
 	calendar,
 	logout,
 	setting,
+	showroom,
+	fileupload,
+	dp,
 };

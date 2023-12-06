@@ -5,6 +5,7 @@ const userSlice = createSlice({
     initialState:{
      users: [],
      user:{},
+     bids:{},
      loading: false,
      payStatus:false
     
@@ -12,7 +13,7 @@ const userSlice = createSlice({
     reducers:{
     loginUser(state, action){
             state.user = action.payload
-        },
+    },
     paystackVerify(state, action){
         state.user = action.payload
     },
@@ -25,15 +26,18 @@ const userSlice = createSlice({
     shipping(state, action){
         state.user = action.payload
     },
-     getUser(state, action){
+    getUser(state, action){
          state.users = action.payload
-     },
-     startLoading(state){
+    },
+    startLoading(state){
          state.loading = true
-     }, 
-     endLoading(state){
+    }, 
+    endLoading(state){
          state.loading = false
-     }
+    },
+    getBids(state, action){
+        state.bids = action.payload
+    },
  
     }
  })

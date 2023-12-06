@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { timeIcon, loveIcon, marisPic, arrowLeft } from "../../assets/dashboard";
@@ -12,176 +11,164 @@ import { Art } from "./helper/Card";
 import { useDispatch } from "react-redux";
 import { paystackVerify } from "../../api/user";
 import { toast } from "react-toastify";
-import { usePaystackPayment } from 'react-paystack';
+import { usePaystackPayment } from "react-paystack";
 
 const CartDetails = () => {
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
 
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
+	const [miniPrice, setMiniPrice] = useState(0);
 
-    const [miniPrice, setMiniPrice] = useState(0) 
-    
-    interface Config {
-        reference: string;
-        email:string 
-        amount: number;
-        publicKey: string;
-        }
-    const userEmail = localStorage.getItem('email')
-    const userId = localStorage.getItem('userId')
-    const config:Config = {
-        reference: (new Date()).getTime().toString(),
-        email: userEmail,
-        amount: miniPrice, //Amount is in the country's lowest currency. E.g Kobo, so 20000 kobo = N200
-        publicKey: 'pk_test_3974971c7fd41adb81112218be168a6ebd28fa05',
-    };
-    
+	interface Config {
+		reference: string;
+		email: string;
+		amount: number;
+		publicKey: string;
+	}
+	const userEmail = localStorage.getItem("email");
+	const userId = localStorage.getItem("userId");
+	const config: Config = {
+		reference: new Date().getTime().toString(),
+		email: userEmail,
+		amount: miniPrice, //Amount is in the country's lowest currency. E.g Kobo, so 20000 kobo = N200
+		publicKey: "pk_test_3974971c7fd41adb81112218be168a6ebd28fa05",
+	};
 
+	const initializePayment = usePaystackPayment(config);
 
-    const initializePayment = usePaystackPayment(config);
-  
-    // const loader = useSelector((state) => state.user.loading)
-    // const status = useSelector((state:any) => state.user.payStatus)
-    // const { products } = useContext(ProductContext);
-    const { cartId } = useParams();
+	// const loader = useSelector((state) => state.user.loading)
+	// const status = useSelector((state:any) => state.user.payStatus)
+	// const { products } = useContext(ProductContext);
+	const { cartId } = useParams();
 
-    const [carts, setCarts] = React.useState<Art[]>([]);
+	const [carts, setCarts] = React.useState<Art[]>([]);
 
-    useEffect(() => {
-        const carts = localStorage.getItem("carts");
-        if (carts) {
-            setCarts(JSON.parse(carts));
-        }
-    }, []);
+	useEffect(() => {
+		const fetchData = async () => {
+			const storedCarts = localStorage.getItem("carts");
+			if (storedCarts) {
+				const parsedCarts = JSON.parse(storedCarts);
+				setCarts(parsedCarts);
 
-    const product = carts.find((p) => p.id === cartId);
-     console.log(product)
-    if (!product) {
-        return <p>Product not found</p>;
-    }
+				const foundProduct = parsedCarts.find((p: Art) => p.id === cartId);
+				if (foundProduct) {
+					setMiniPrice(foundProduct.price * 100);
+					console.log(miniPrice);
+				}
+			}
+		};
 
-    const { id, artName, price, likes, address, artist, imageUrl, category } = product;
-    const artWork = (artId: any) => {
-        setMiniPrice(price * 100)
-        console.log(miniPrice)
-        handlepayment()
-        navigate(`/dashboard/payment-info/${artId}`)
-    }
-    console.log(artWork)
+		fetchData();
+	}, [cartId]);
 
-    // const handleInputChange = (e:FormEventHandler<HTMLFormElement>) => {
-    //     const { name, value } = e.target;
-    //     setCardDetails({ ...cardDetails, [name]: value });
-    //   };
-    // interface Config {
-    //     reference: string;
-    //     email:string 
-    //     amount: number;
-    //     publicKey: string;
-    //   }
-    //   const userEmail = localStorage.getItem('email')
-    //   const config:Config = {
-    //     reference: (new Date()).getTime().toString(),
-    //     email: userEmail as string,
-    //     amount: price, //Amount is in the country's lowest currency. E.g Kobo, so 20000 kobo = N200
-    //     publicKey: 'pk_test_3974971c7fd41adb81112218be168a6ebd28fa05',
-    //   };
+	const product = carts.find((p) => p.id === cartId);
+	console.log(product);
 
-   
-      
-     
+	if (!product) {
+		return <p>Product not found</p>;
+	}
 
-    const onSuccess = (reference:any) => {
-        // Implementation for whatever you want to do with reference and after success call.
-        const data = {...reference, userEmail, price, userId, artworkId:id}
-        console.log(reference);
-        try {
-          paystackVerify(data, dispatch).then((res)=> {
-            if(res.data.error){
-                toast.error(res.data.error)
-                console.log(res.data.error)
-            }
-            if(res.statusText == "OK" ){
-                toast.success(res.data.message);
-                localStorage.setItem('user', res.data.user)
-                console.log(res)
-                navigate(`/dashboard/payment-info/${id}`)
-            }   
-        })
-        } catch (error) {
-          console.log(error)
-        }
-        
-      };
-      
-      // you can call this function anything
-      const onClose = () => {
-        // implementation for  whatever you want to do when the Paystack dialog closed.
-        console.log('closed')
-      }
+	const { id, artName, price, likes, address, artist, imageUrl, bidTime, time, category, description } = product;
+	const artWork = (artId: any) => {
+		setMiniPrice(product.price * 100);
+		console.log(miniPrice);
+		handlepayment();
+		navigate(`/dashboard/payment-info/${artId}`);
+	};
+	console.log(artWork);
 
-    const handlepayment = ()=>{
-      console.log("Waiting")
-      initializePayment(onSuccess, onClose)
-      .then((response) => {
-        console.log("Payment initialization response:", response);
-        // Handle the response as needed
-      })
-      .catch((error:any) => {
-        console.error("Payment initialization error:", error);
-        // Handle the error as needed
-      });
-    }
+	const onSuccess = (reference) => {
+		// Implementation for whatever you want to do with reference and after success call.
+		const data = { ...reference, userEmail, price, userId, artworkId: id };
+		console.log(reference);
+		try {
+			paystackVerify(data, dispatch).then((res) => {
+				if (res.data.error) {
+					toast.error(res.data.error);
+					console.log(res.data.error);
+				}
+				if (res.statusText == "OK") {
+					const newCart = carts.filter((p) => p.id !== cartId);
+					localStorage.setItem("carts", JSON.stringify(newCart));
+					toast.success(res.data.message);
+					localStorage.setItem("user", res.data.user);
+					console.log(res);
+					navigate(`/dashboard/payment-info/${id}`);
+				}
+			});
+		} catch (error) {
+			console.log(error);
+		}
+	};
 
-    
+	// you can call this function anything
+	const onClose = () => {
+		// implementation for  whatever you want to do when the Paystack dialog closed.
+		console.log("closed");
+	};
 
-    return (
-        <div>
-            <Link to="/dashboard/wishlist">
-                <img src={arrowLeft} alt="" style={{ margin: "10px 20px", cursor: "pointer" }} />
-            </Link>
-            <DetailContainer>
-                <DetailInfo>
-                    <h3>Popular Art</h3>
-                    <img src={imageUrl} alt="" />
-                    <h4>{artName}</h4>
+	const handlepayment = () => {
+		console.log("Waiting");
+		initializePayment(onSuccess, onClose)
+			.then((response) => {
+				console.log("Payment initialization response:", response);
+				// Handle the response as needed
+			})
+			.catch((error: any) => {
+				console.error("Payment initialization error:", error);
+				// Handle the error as needed
+			});
+	};
 
-                    <FlexIcon>
-                        <img src={timeIcon} alt="Time icon" />
-                        <span>{formatDate(price || 0)}</span>
-                    </FlexIcon>
-                    <button style={{cursor:"pointer"}} onClick={() => artWork(id || "")}>Buy</button>
-                </DetailInfo>
-                <DetailInfo>
-                    <FlexIcon>
-                        <img src={loveIcon} alt="Love icon" />
-                        <span>{likes || 0}</span>
-                    </FlexIcon>
-                    <ProfileAvatar src={marisPic} alt="Profile" />
-                    <h3>{artist.firstname}</h3>
-                    <h4>Artist</h4>
-                    <p>
-                        Forem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis. Class aptent
-                        taciti sociosqu ad litora torquent per conubia nostra.
-                    </p>
-                    <table>
-                        <tr>
-                            <TableHeader>Location</TableHeader>
-                            <TableHeader>Specialized in</TableHeader>
-                        </tr>
-                        <tr>
-                            <td>{address || ""}</td>
-                            <td>{category || ""}</td>
-                        </tr>
-                    </table>
-                    <div>
-                        <h3>More Art</h3>
-                        {/* <div></div> */}
-                    </div>
-                </DetailInfo>
-            </DetailContainer>
-        </div>
-    );
+	return (
+		<div>
+			<Link to="/dashboard/wishlist">
+				<img src={arrowLeft} alt="" style={{ margin: "10px 20px", cursor: "pointer" }} />
+			</Link>
+			<DetailContainer>
+				<DetailInfo>
+					{/* <div> */}
+					<h3>Popular Art</h3>
+					<img src={imageUrl} alt="" id="photo" />
+					<h4>{artName}</h4>
+					{/* </div> */}
+
+					<FlexIcon>
+						<img src={timeIcon} alt="Time icon" />
+						<span>{formatDate(price)}</span>
+					</FlexIcon>
+					<button onClick={() => artWork(id)} style={{cursor:"pointer"}}>Buy</button>
+				</DetailInfo>
+
+				<DetailInfo>
+					<FlexIcon>
+						<img src={loveIcon} alt="Love icon" />
+						<span>{likes || 0}</span>
+					</FlexIcon>
+					<ProfileAvatar src={marisPic} alt="Profile" />
+					<h3>{artist.firstname}</h3>
+					<h4>Artist</h4>
+					<div>
+						<p>{description}</p>
+					</div>
+					<table>
+						<tr>
+							<TableHeader>Location</TableHeader>
+							<TableHeader>Specialized in</TableHeader>
+						</tr>
+						<tr>
+							<td>{address || ""}</td>
+							<td>{category || ""}</td>
+						</tr>
+					</table>
+					<div>
+						<h3>More Art</h3>
+						{/* <div></div> */}
+					</div>
+				</DetailInfo>
+			</DetailContainer>
+		</div>
+	);
 };
 
 export default CartDetails;
@@ -192,8 +179,15 @@ const DetailContainer = styled.div`
 	margin: 20px;
 	gap: 30px;
 
-	@media (max-width: 768px) {
-		flex-direction: column;
+	/* display: flex;
+ flex-direction: column;
+ align-items: center;
+ margin: 0 auto;
+ width: 80%;
+ height: 80vh; */
+
+	@media screen and (max-width: 768px) {
+		width: 90%;
 	}
 `;
 
@@ -202,18 +196,31 @@ const DetailInfo = styled.div`
 	flex-direction: column;
 	gap: 20px;
 	flex: 1;
-    width: 0px;
-    button{
-        background-color: blue;
-        color: white;
-        width: Fill (500px);
-        height: 46px;
-        padding: 13px, 50px;
-        border-radius: 16px;
-       border: 2px;
-       gap: 10px;
+	width: 0px;
 
-    }
+	/* display: flex;
+ justify-content: space-between;
+ width: 100%;
+ padding: 1rem;
+ border-bottom: 1px solid #ddd; */
+	button {
+		background-color: blue;
+		color: white;
+		width: Fill (500px);
+		height: 46px;
+		padding: 13px, 50px;
+		border-radius: 16px;
+		border: 2px;
+		gap: 10px;
+	}
+	@media (max-width: 768px) {
+		/* display: flex; */
+		/* flex-direction: column; */
+		/* #photo{
+            height: 100px;
+            width: 500%;
+        } */
+	}
 `;
 
 const TableHeader = styled.th`

@@ -241,6 +241,7 @@ export type LoginDataType = {
 };
 
 const Login = () => {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const loader = useSelector((state:any) => state.user.loading);
 
 	const dispatch = useDispatch();
@@ -389,11 +390,11 @@ const Login = () => {
 							color="white"
 							loading={loader}
 							// cssOverride={override}
-							size={20}
+							size={10}
 							aria-label="Loading Spinner"
 							data-testid="loader"
 						/>
-						Login
+						{!loader? "Login": ""}
 					</button>
 					<br />
 					<StyledParagraph>

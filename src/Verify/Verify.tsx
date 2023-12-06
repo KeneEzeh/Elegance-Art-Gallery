@@ -207,6 +207,7 @@ const MotherDiv = styled.div`
     line-height: 20px;
     letter-spacing: 0em;
     text-align: left;
+    
     @media screen and (max-width: 600px) {
       font-size: 14px;
       line-height: 18px;

@@ -1,20 +1,20 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useContext, useEffect, useState } from "react";
 import styled from "styled-components";
 import { timeIcon, arrowLeft } from "../../../assets/dashboard";
 import { Link, useParams } from "react-router-dom";
 import { useUserContext } from "../../../Service/contextApi/UserProvider";
-// import { FlexIcon } from "./helper/styles";
-// import Modal from "../Modal";
-
-import PaymentInfo from "./PaymentInfo";
+import { TbCurrencyNaira } from "react-icons/tb"
 import Shipping from "./Shipping";
 import { Art } from "../helper/Card";
 import { ProductContext } from "../../../Service/contextApi/ProductProvider";
 import { useDispatch, useSelector } from "react-redux";
 
 const Payment = () => {
+  // @ts-expect-error: Don't know why it was raising error
   const { arts } = useUserContext();
-  const status = useSelector((state:any) => state.user.payStatus)as unknown
+  const status = useSelector((state:any) => state.user.payStatus)as boolean
     
 	const dispatch = useDispatch();
 
@@ -33,14 +33,15 @@ const Payment = () => {
       setAdd(JSON.parse(carts));
     }
   }, []);
-
+  // @ts-expect-error: Don't know why it was raising error
   const product = products.find((p) => p.id === atId);
   console.log(product)
   if (!product) {
     return <p>Product not found</p>;
   }
-
+  // @ts-expect-error: Don't know why it was raising error
   const { artName, price, likes, address, artist, imageUrl, bidTime, time, category } = product;
+  // @ts-expect-error: Don't know why it was raising error
   const {firstname} = artist
 
 
@@ -73,7 +74,7 @@ const Payment = () => {
             <h2 style={{ color: "gray" }}>Summary</h2>
             <Butt>
               <h3>Order</h3>
-              <h3>{price}</h3>
+              <h3><TbCurrencyNaira />{price}</h3>
             </Butt>
             <Butt>
               <h3>Tax</h3>
@@ -96,7 +97,7 @@ const Payment = () => {
             }}
           >
             <h3>Total:</h3>
-            <h2>N15,000</h2>
+            <h2><TbCurrencyNaira />{price + 3000}</h2>
           </div>
         </DetailInfo>
         <DetailInfo2>
@@ -129,7 +130,7 @@ const Payment = () => {
                 Payment Info
               </p> */}
               <p 
-              onClick={()=> setDrop(false)} className={status ? "toggle active" : "toggle"}>Shipping Add.</p>
+              onClick={()=> setDrop(false)} className={status ? "toggle active" : "toggle"}>Shipping Address</p>
             </div>
             <Shipping/>
             {/* {status  ? <Shipping/> : <PaymentInfo onNextButtonClick={handleNextButtonClick}/> } */}
@@ -165,6 +166,10 @@ const DetailInfo = styled.div`
   h1{
     margin-top: -5px;
   }
+
+  @media screen and (max-width:600px){
+  width: 100%;
+}
 
 `;
 

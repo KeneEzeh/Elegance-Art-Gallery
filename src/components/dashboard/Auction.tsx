@@ -1,47 +1,67 @@
+import React, { useState, useContext, useEffect } from "react";
 import { ContentSection, FeaturedSection } from "./helper/styles";
-import { LiveAuctionCard } from "./helper/Card";
-import { time } from "../../assets/dashboard";
+import { Art, AuctionCard, LiveAuctionCard, UpcomingAuctionCard } from "./helper/Card";
+import { calendar, time } from "../../assets/dashboard";
 import { timeDiff } from "./utils";
-import { useContext } from "react";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import { useNavigate } from "react-router-dom";
+import loadingA from "../../assets/dashboard/loadingA.svg";
+
 
 const Auction = () => {
-	const { liveArtwork } = useContext(ProductContext);
-	const navigate = useNavigate();
+  const { liveArtwork, upcomingArtwork, fetchLiveArtworks,fetchUpcomingArtworks, loadAuction } = useContext(ProductContext);
+  const navigate = useNavigate();
 
-	const bidArtwork = (artId: number) => {
-		navigate(`/dashboard/bid/${artId}`);
-	};
-	return (
-		<>
-			<ContentSection>
-				<h3>Live Auction</h3>
-				<FeaturedSection>
-					{liveArtwork.map((artwork, index) => (
-						<LiveAuctionCard
-							key={index}
-							data={artwork}
-							whichBid="Last Bid"
-							textColor="red"
-							icon={time}
-							time={timeDiff(artwork.bidTime)}
-							onClick={() => bidArtwork(artwork.id)}
-						/>
+useEffect(() => {
+  let isMounted = true;
+		if (isMounted) {
+      fetchLiveArtworks();
+      fetchUpcomingArtworks();
+		}
+
+		return () => {
+			isMounted = false;
+		};
+},[])
+
+  const bidArtwork = (artId: number) => {
+    navigate(`/dashboard/bid/${artId}`);
+  };
+
+  return (
+    <>
+      <ContentSection>
+        <h3>Live Auction</h3>
+        {loadAuction && <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />}
+				{!loadAuction && liveArtwork.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}
+        <FeaturedSection>
+          {liveArtwork.length > 0 && liveArtwork.map((artwork:any, index: number) => (
+            <LiveAuctionCard
+              key={index}
+              data={artwork}
+              whichBid="Last Bid"
+              textColor="red"
+              icon={time}
+              time={timeDiff(artwork.bidTime)}
+              onClick={() => bidArtwork(artwork.id)}
+            />
+          ))}
+          
+        </FeaturedSection>
+      </ContentSection>
+
+
+
+      <ContentSection>
+        <h3>Upcoming Auction</h3>
+        <FeaturedSection>
+					{upcomingArtwork.length > 0 && upcomingArtwork.map((art: any, index: any) => (
+						<AuctionCard key={index} data={art} />
 					))}
 				</FeaturedSection>
-			</ContentSection>
-
-			{/* <ContentSection>
-				<h3>Upcoming Auction</h3>
-				<FeaturedSection>
-					{upcomingAuctions.map((artwork, index) => (
-						<UpcomingAuctionCard key={index} data={artwork} whichBid="Starting Bid" icon={calendar} time={formatDate(artwork.bidTime)} />
-					))}
-				</FeaturedSection>
-			</ContentSection> */}
-		</>
-	);
+      </ContentSection> 
+    </>
+  );
 };
 
 export default Auction;

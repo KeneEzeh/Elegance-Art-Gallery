@@ -14,9 +14,9 @@ const ArtList = () => {
 	const [carts, setCarts] = useState<Art[]>(localStorage.getItem("carts") ? JSON.parse(localStorage.getItem("carts")!) : []);
 	const navigate = useNavigate();
 
-	console.log("Artlist", products);
-	const allproducts = products.filter((p:any) => p.category === name);
-	const auctionBycategory = allAuctions.filter((p:any) => p.artwork.category === name);
+	console.log("Artlist", allAuctions);
+	const allproducts = products.filter((p) => p.category === name);
+	const auctionBycategory = allAuctions.filter((p) => p.artwork?.category === name);
 
 	if (!products) {
 		toast.error("Art not found");
@@ -26,7 +26,8 @@ const ArtList = () => {
 		toast.error("Auction not found");
 	}
 
-	const artworkOnSale = allproducts.filter((p:any) => p.artClass === "Sale");
+	const artworkOnSale = allproducts.filter((p: any) => p.artClass === "Sale");
+	// const artworkOnAuction = allproducts.filter((p: any) => p.artClass === "Auction");
 
 	const getArtDetails = (artId: number) => {
 		navigate(`/dashboard/detail/${artId}`);
@@ -38,7 +39,7 @@ const ArtList = () => {
 			return toast.error("Art already in cart");
 		}
 
-		const art = products.find((p:any) => p.id === artId);
+		const art = products.find((p: any) => p.id === artId);
 
 		// Using the callback form of setCarts to ensure i'm using the latest state
 		setCarts((prevCarts) => {
@@ -55,8 +56,8 @@ const ArtList = () => {
 				<Title>{name} Art on Sale</Title>
 				{artworkOnSale.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}
 				<FeaturedSection>
-					{artworkOnSale.map((art:any, index:any) => (
-						<ArtCard key={index} data={art} viewDetail={() => getArtDetails(art.id)} addToCart={() => addToCartHandler(art.id)} />
+					{artworkOnSale.map((art, index) => (
+						<ArtCard key={index} data={art} showCart={true} viewDetail={() => getArtDetails(art.id)} addToCart={() => addToCartHandler(art.id)} />
 					))}
 				</FeaturedSection>
 			</ContentSection>
@@ -65,20 +66,20 @@ const ArtList = () => {
 				<Title>Auctions</Title>
 				{auctionBycategory.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}{" "}
 				<FeaturedSection>
-					{auctionBycategory.map((art:any, index:any) => (
+					{auctionBycategory.map((art: any, index: any) => (
 						<AuctionCard key={index} data={art} />
 					))}
 				</FeaturedSection>
 			</ContentSection>
 
-			<ContentSection>
+			{/* <ContentSection>
 				<Title>Popular Abstract Artists</Title>
 				<ArtistSection>
 					{artists.map((cat, index) => (
 						<Card key={index} image={cat.img} title={cat.name} />
 					))}
 				</ArtistSection>
-			</ContentSection>
+			</ContentSection> */}
 		</>
 	);
 };

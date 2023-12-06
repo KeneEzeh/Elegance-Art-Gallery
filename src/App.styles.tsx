@@ -3,11 +3,12 @@
 
 // @import url('https://fonts.googleapis.com/css2?family=League+Script&display=swap');
 import styled from 'styled-components';
-import Artistic from './assets/Artistic.jpg'
+import Artistic1 from './assets/Artistic1.jpg'
+import { Link } from 'react-router-dom';
 
 
 export const HeaderStyle = styled.header`
-    background: url(${Artistic});
+    background: url(${Artistic1});
     background-size: cover;
     box-sizing: border-box;
 
@@ -196,7 +197,7 @@ export const HamList = styled.li`
   }
 `
 
-export const Nav_Link = styled.a`
+export const Nav_Link = styled(Link)`
    padding: 5px 15px;
    margin-top: -5px;
    text-decoration: none;
@@ -216,6 +217,24 @@ export const Desc = styled.div`
    align-items: center;
    padding: 5px 50px;
    margin-top: 70px;
+
+   // ==== start of animation ===== //
+   h1{
+      position: relative;
+      animation-name: example;
+      animation-duration: 8s;
+      animation-delay: 2s;
+      animation-iteration-count: infinite;
+   }
+
+  @keyframes example {
+  0%   { left:0px; top:0px;}
+  25%  { left:800px; top:0px;}
+  /* 50%  { left:200px; top:200px;} */
+  /* 75%  { left:0px; top:200px;} */
+  100% { left:0px; top:0px;}
+   }
+   // ==== end of  naimation ====//
 
    p{
       margin-top: 35px;

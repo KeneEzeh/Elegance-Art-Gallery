@@ -8,10 +8,14 @@ import Payment from "./Payment/Index";
 import Detail from "./Detail";
 import ArtList from "./ArtList";
 import Bid from "./Bid";
+import Showroom from "./Showroom";
+import UploadArtwork from "./UploadArtwork";
 import PaymentModal from "./Payment/Index";
 import CartDetails from "./CartDetails";
-import Index from '../dashboard/Payment/Index'
+import Index from "../dashboard/Payment/Index";
 import Modal from "./Modal";
+import CreateAuction from "./CreateAuction";
+import ShowroomDetail from "./ShowroomDetail";
 
 const AdminDashboard = () => {
 	const { showDrawer } = useUserContext();
@@ -33,15 +37,21 @@ const AdminDashboard = () => {
 						<Route path="order" element={<Order />} />
 						<Route path="message" element={<Message />} />
 						<Route path="setting" element={<Setting />} />
-						<Route path="orderDetail" element={<OrderDetail />} />
+						<Route path="orderDetail/:id" element={<OrderDetail />} />
 						<Route path="arts" element={<Category />} />
 						<Route path="detail/:productId" element={<Detail />} />
 						<Route path="artList/:name" element={<ArtList />} />
 						<Route path="bid/:productId" element={<Bid />} />
 						<Route path="paymentModal" element={<PaymentModal />} />
+						<Route path="showroom" element={<Showroom />} />
+						<Route path="showroom/upload" element={<UploadArtwork />} />
 						<Route path="cart-detail/:cartId" element={<CartDetails />} />
 						<Route path="payment-info/:atId" element={<Index />} />
 						<Route path="/delivery/:artId/add-address" element={<Modal />} />
+						<Route path="showroom" element={<Showroom />} />
+						<Route path="/showroom/upload" element={<UploadArtwork />} />
+						<Route path="/showroom/create-auction/:artId" element={<CreateAuction />} />
+						<Route path="showroom-detail/:productId" element={<ShowroomDetail />} />
 					</Routes>
 				</MainContent>
 			</ContentContainer>
@@ -60,7 +70,7 @@ const DashboardContainer = styled.div`
 
 const ContentContainer = styled.div`
 	display: flex;
-	margin-top: 60px;
+	/* margin-top: 60px; */
 	height: calc(100vh - 60px);
 	overflow: hidden;
 `;
@@ -94,5 +104,3 @@ const MainContent = styled.div`
 		padding: 0;
 	}
 `;
-
-

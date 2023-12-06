@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useUserContext } from "../../../Service/contextApi/UserProvider";
@@ -77,7 +79,7 @@ const PaymentInfo: React.FC<PaymentInfoProps> = ({ onNextButtonClick })  => {
         cvv: "",
       });
 
-    const handleInputChange = (e:FormEventHandler<HTMLFormElement>) => {
+    const handleInputChange = (e:any) => {
         const { name, value } = e.target;
         setCardDetails({ ...cardDetails, [name]: value });
       };

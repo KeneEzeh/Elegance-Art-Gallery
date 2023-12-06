@@ -1,12 +1,9 @@
 import styled from "styled-components";
 import "../../src/index.css";
-import Verify from "./Verify";
-import React, { FormEvent, useState, ChangeEvent } from 'react';
+import React, { FormEvent, useState } from 'react';
 import BackgroundPic from "../assets/backgroundPic.svg";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from '../Service/axios';
-import { string } from "zod";
-import { isEmailValid } from './utils/emailValidation';
 import { toast } from 'react-toastify';
 
 
@@ -17,6 +14,7 @@ const ResendOtp: React.FC = () => {
   const [ email ,  setEmail ] = useState("");
   const navigate = useNavigate();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [message, setMessage] = useState("")
   const handleVerification = async (event: FormEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -25,10 +23,10 @@ const ResendOtp: React.FC = () => {
     //   email: email,
     // };
     try {
-      const response = await axios
+      await axios
       .post("/users/resendOTP", {email: email})
       .then((res) => {
-      const data = res.data;
+      // const data = res.data;
       setMessage("check your mail for OTP code");
       setTimeout(() => {
         setMessage("Please wait");
@@ -38,6 +36,7 @@ const ResendOtp: React.FC = () => {
      
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.log(error.response.data);
     }
@@ -245,7 +244,7 @@ const MotherDiv = styled.div`
   }
 
   .mail-box {
-    width: 436px;
+    width: 100%;
     height: 40px;
     top: 20px;
     padding: 12px, 16px, 12px, 16px;
@@ -276,7 +275,7 @@ const MotherDiv = styled.div`
   }
 
   .send-btn {
-    width: 485px;
+    width: 100%;
     height: 44px;
     padding: 12px, 16px, 12px, 16px;
     border-radius: 8px;

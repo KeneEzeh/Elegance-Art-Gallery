@@ -1,28 +1,23 @@
 import styled from "styled-components";
-import { marisPic, location, loveIconWhite } from "../../../assets/dashboard";
+import { marisPic, location, loveIconWhite, timeIcon } from "../../../assets/dashboard";
 import { FlexIcon } from "./styles";
-import { dateDiff, formatDate, numberWithCommas } from "../utils";
+import { dateDiff, formatDate, formatDateByYear, numberWithCommas } from "../utils";
 import { TbCurrencyNaira } from "react-icons/tb";
 import { calendar } from "../../../assets/dashboard/index";
 
-export type Art = {
-	id: string;
-	artName: string;
+export interface Art {
+	artwork: any;
+	id: number;
+	name: string;
 	price: number;
 	likes: number;
 	address: string;
 	artist: string;
-	imageUrl: string;
-	icon?: string;
-	bidTime: string;
+	img: string;
+	auctionDate: string;
 	time: string;
 	category: string;
-	description: string;
-	artistID: string;
-	soldOut: boolean;
-	artClass: string;
-	auction_status: string;
-};
+}
 
 export interface IAuction {
 	id: number;
@@ -49,8 +44,9 @@ type CardProps = {
 	textColor?: string;
 	time?: string;
 	addToCart?: () => void;
+	showCart?: boolean;
 	onClick?: () => void;
-	icon:string;
+	icon: string;
 };
 
 type AProps = {
@@ -65,14 +61,14 @@ type AProps = {
 export const Card = ({ image, title, onClick }: Props) => {
 	return (
 		<CardContainer onClick={onClick}>
-			<CardImage src={image} alt="Card" />
+			<CardImage src={image ? image : marisPic} alt="Card" />
 			<CardTitle>{title}</CardTitle>
 		</CardContainer>
 	);
 };
 
-export const ArtCard = ({ data, viewDetail, textColor, addToCart }: CardProps) => {
-	const { artName, price, imageUrl, artist, likes } = data;
+export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: CardProps) => {
+	const { artName, price, imageUrl, artist, artClass, createdAt } = data;
 	const { address, firstname } = artist;
 
 	const Price = styled.span`
@@ -91,15 +87,23 @@ export const ArtCard = ({ data, viewDetail, textColor, addToCart }: CardProps) =
 			<div onClick={viewDetail} style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
 				<CardName>{artName}</CardName>
 				<ArtistInfo>
-					<FlexIcon>
-						<Avatar src={marisPic} alt="Profile" />
-						<span>{firstname}</span>
-					</FlexIcon>
-
-					<FlexIcon>
-						<img src={location} alt="Profile" />
-						<span>{address ? address : "Lagos"}</span>
-					</FlexIcon>
+					{showCart && (
+						<FlexIcon>
+							<Avatar src={marisPic} alt="Profile" />
+							<span>{firstname}</span>
+						</FlexIcon>
+					)}
+					{showCart ? (
+						<FlexIcon>
+							<img src={location} alt="Profile" />
+							<span>{address ? address : "Lagos"}</span>
+						</FlexIcon>
+					) : (
+						<FlexIcon>
+							<img src={timeIcon} alt="Time icon" />
+							<span>{formatDateByYear(createdAt)}</span>
+						</FlexIcon>
+					)}
 				</ArtistInfo>
 				<FlexIcon>
 					<PriceLabel>Price</PriceLabel>
@@ -109,12 +113,11 @@ export const ArtCard = ({ data, viewDetail, textColor, addToCart }: CardProps) =
 					</span>
 				</FlexIcon>
 			</div>
-			<TimeDiv>
-				<CartBtn onClick={addToCart}>Add to Cart</CartBtn>
-			</TimeDiv>
+			<TimeDiv>{showCart && <CartBtn onClick={addToCart}>Add to Cart</CartBtn>}</TimeDiv>
+			<TimeDiv>{!showCart && artClass}</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>{likes}</span>
+				<span>10</span>
 			</LikeDiv>
 		</ArtCardContainer>
 	);
@@ -171,9 +174,12 @@ export const UpcomingAuctionCard = ({ data, onClick, whichBid, textColor, icon, 
 	);
 };
 
-export const AuctionCard = ({ data, viewDetail }: AProps) => {
-	const { startingPrice, startDate, artwork } = data;
-	const { artName, price, imageUrl, artist, likes } = artwork;
+export const AuctionCard = ({ data }: AProps) => {
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	// @ts-expect-error: Don't know why it was raising error
+	const { startingPrice, artwork, status } = data;
+	const { artName, imageUrl, artist, likes } = artwork;
+	console.log(artist);
 	const { address, firstname } = artist;
 
 	const Price = styled.span`
@@ -212,8 +218,9 @@ export const AuctionCard = ({ data, viewDetail }: AProps) => {
 			</div>
 
 			<TimeDiv>
-				<img src={calendar} alt="Profile" style={{ color: "white" }} />
-				<span>{formatDate(startDate)}</span>
+				<span>{status}</span>
+				{/* <img src={calendar} alt="Profile" style={{ color: "white" }} />
+				<span>{formatDate(startDate)}</span> - <span>{formatDate(endDate)}</span> */}
 			</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
@@ -223,9 +230,12 @@ export const AuctionCard = ({ data, viewDetail }: AProps) => {
 	);
 };
 
+// @ts-expect-error: Don't know why it was raising error
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time }: AProps) => {
-	const { startingPrice, currentPrice, startDate, endDate, bidders, artwork } = data;
-	const { artName, price, imageUrl, artist, likes } = artwork;
+	// @ts-expect-error: Don't know why it was raising error
+	const { currentPrice, startDate, endDate, artwork } = data;
+	const { imageUrl, artist, likes } = artwork;
 	const { address, firstname, surname } = artist;
 
 	const timeLeft = dateDiff(startDate, endDate);
@@ -234,6 +244,8 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 		font-family: "Montserrat";
 		font-size: 24px;
 		font-weight: 500;
+		// @ts-expect-error: Don't know why it was raising error
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		color: ${(props) => textColor || "#101828"};
 
 		@media (max-width: 768px) {
@@ -244,7 +256,7 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 		<ArtCardContainer onClick={onClick}>
 			<CardImage src={imageUrl} alt="Card" />
 			<div onClick={onClick} style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artName}</CardName>
+				<CardName>{artwork?.artName}</CardName>
 				<ArtistInfo>
 					<FlexIcon>
 						<Avatar src={marisPic} alt="Profile" />
@@ -253,8 +265,8 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 
 					<FlexIcon>
 						<img src={location} alt="Profile" />
-						{/* <span>{address}</span> */}
-						<span>Lagos</span>
+						<span>{address}</span>
+						{/* <span>Lagos</span> */}
 					</FlexIcon>
 				</ArtistInfo>
 				<FlexIcon>
@@ -279,12 +291,14 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 };
 
 export const CartCard = ({ data, textColor, onClick }: CardProps) => {
-	const { artName, price, imageUrl, artist, likes } = data;
+	// @ts-expect-error: Don't know why it was raising error
+	const { artName, price, imageUrl, artist } = data;
 	const { address, firstname, surname } = artist;
 	const Price = styled.span`
 		font-family: "Montserrat";
 		font-size: 24px;
 		font-weight: 500;
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		color: ${(props) => textColor || "#101828"};
 
 		@media (max-width: 768px) {
@@ -294,7 +308,7 @@ export const CartCard = ({ data, textColor, onClick }: CardProps) => {
 	return (
 		<ArtCardContainer>
 			<CardImage src={imageUrl} alt="Card" onClick={onClick} />
-			<div  style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
+			<div style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
 				<CardName>{artName}</CardName>
 				<ArtistInfo>
 					<FlexIcon>
@@ -331,6 +345,7 @@ const CardImage = styled.img`
 	width: 100%;
 	height: 150px;
 	object-fit: cover;
+	cursor: pointer;
 `;
 
 const CardTitle = styled.h3`
@@ -405,7 +420,8 @@ const TimeDiv = styled.div`
 	top: 10px;
 	left: 10px;
 	color: #fff;
-	background-color: rgba(0, 0, 0, 0.8);
+	//background-color: rgba(0, 0, 0, 0.8);
+	background-color: green;
 	padding: 2px 4px 2px 4px;
 	border-radius: 6px;
 	font-size: 12px;

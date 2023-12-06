@@ -2,6 +2,7 @@ import { HeaderStyle, Title, List, Nav_Link, Desc, HamList, Div,} from '../../Ap
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { IoMdClose } from 'react-icons/io'
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 
 
@@ -25,9 +26,9 @@ const Header = () => {
                             <a href='#home' id='nan'>Home</a>
                             <a href='#about' id='nan'>About</a>
                             <a href='#gallery' id='nan'>Gallery</a>
-                            <a href='/login' id='nan'>Login</a>
+                            <Link to='/login' id='nan'>Login</Link>
                            
-                            <Nav_Link href='/register' id='nav-link'>Get Started</Nav_Link>
+                            <Nav_Link to='/register' id='nav-link'>Get Started</Nav_Link>
                         </HamList>}
                      </Div>              
                       
@@ -35,8 +36,8 @@ const Header = () => {
                             <a href='#home' id='nan'>Home</a>
                             <a href='#about' id='nan'>About</a>
                             <a href='#gallery' id='nan'>Gallery</a>
-                            <a href='/login' id='nan'>Login</a>
-                            <Nav_Link href='/register' id='nav-link'>Get Started</Nav_Link>
+                            <Link to='/login' id='nan'>Login</Link>
+                            <Nav_Link to='/register' id='nav-link'>Get Started</Nav_Link>
                         </List>
                       
                     </Title>
@@ -47,8 +48,9 @@ const Header = () => {
                             between artists <br />
                             and art <br />
                             enthusiast</h1>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. <br />
-                            Soluta necessitatibus maiores mollitia deleniti nemo totam possimus, </p>
+                        <p>"Embark on a Visual Odyssey: <br></br>
+                            Our Art Gallery, Where Imagination Flourishes, <br></br>
+                            Inviting You to Explore the Endless Tapestry of Creativity!" </p>
                         <button>Place an order</button>
                     </div>
                 </Desc>

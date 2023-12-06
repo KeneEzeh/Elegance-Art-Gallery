@@ -1,8 +1,8 @@
 import React, { createContext, useState, useEffect, ReactNode } from "react";
-import { allArts } from "../../components/dashboard/data";
 import axios from "../axios";
 
 interface IProduct {
+	artwork: any;
 	id: number;
 	name: string;
 	price: number;
@@ -19,6 +19,17 @@ interface ProductContextProps {
 	products: IProduct[];
 	liveArtwork: IProduct[];
 	allAuctions: IProduct[];
+	artworksByArtist: IProduct[];
+	bidPrice: number;
+	setBidPrice: (bidPrice: number) => void;
+	loading: boolean;
+	fetchAllArtworksByArtist: () => void;
+	artists: { [key: string]: string | number }[];
+	upcomingArtwork: IProduct[];
+	fetchArtworks:() => void;
+	fetchLiveArtworks: () => void;
+	fetchUpcomingArtworks:() => void;
+	loadAuction:boolean;
 }
 
 const ProductContext = createContext<ProductContextProps | undefined>(undefined);
@@ -30,51 +41,110 @@ interface ProductProviderProps {
 const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	const [products, setProducts] = useState<IProduct[]>([]);
 	const [liveArtwork, setLiveArtwork] = useState<IProduct[]>([]);
+	const [upcomingArtwork, setUpcomingArtwork] = useState<IProduct[]>([]);
 	const [allAuctions, setAllAuctions] = useState<IProduct[]>([]);
+	const [artworksByArtist, setArtworksByArtist] = useState<IProduct[]>([]);
+	const [artists, setArtists] = useState([]);
+	const [loading, setLoading] = useState<boolean>(false);
+	const [loadAuction, setloadAuction] = useState<boolean>(false);
+	const [bidPrice, setBidPrice] = useState(0);
+
+	const fetchAllArtworksByArtist = async () => {
+		setLoading(true);
+		try {
+			const response = await axios.get("/art/artist-artworks");
+			const data = await response.data.data;
+			console.log("artworks by artist", data);
+			setArtworksByArtist(data);
+			setLoading(false);
+		} catch (error) {
+			console.error("Error fetching artworks by artist:", error);
+			setLoading(false);
+		}
+	};
+
+	const fetchArtworks = async () => {
+		try {
+			const response = await axios.get("/art/getAll");
+			const data = await response.data.data;
+			console.log("All Products", data);
+				setProducts(data);
+			
+		} catch (error) {
+			console.error("Error fetching products:", error);
+			
+		}
+	};
+
+	const fetchAllAuctions = async () => {
+		console.log("reloaded")
+		try {
+			const response = await axios.get("/auction/get-auctions");
+			const data = await response.data.data;
+			console.log("All Auction", data);
+			setAllAuctions(data);
+
+		} catch (error) {
+			console.error("Error fetching Live Auctions:", error);
+
+		}
+	};
+
+	const fetchLiveArtworks = async () => {
+		setloadAuction(true)
+
+		try {
+			const response = await axios.get("/artwork/live-auctions");
+			const data = await response.data.data;
+			console.log("live Auction", data);
+			setLiveArtwork(data);
+			setloadAuction(false)
+
+		} catch (error) {
+			console.error("Error fetching Live Auctions:", error);
+			setloadAuction(false)
+
+		}
+	};
+
+	const fetchUpcomingArtworks = async () => {
+		try {
+			const response = await axios.get("/artwork/upcoming-auctions");
+			const data = await response.data.data;
+			console.log("upComing Auction", data);
+			setUpcomingArtwork(data);
+		} catch (error) {
+			console.error("Error fetching Upcoming Auctions:", error);
+		}
+	};
 
 	useEffect(() => {
-		const fetchArtworks = async () => {
-			try {
-				const response = await axios.get("/art/getAll");
-				const data = await response.data.data;
-				console.log("artworks", data);
-				// pass data from backend API
-				setProducts(data);
 
-				// pass data from frontend database
-				// setProducts(allArts);
-			} catch (error) {
-				console.error("Error fetching products:", error);
-			}
-		};
-		const fetchLiveArtworks = async () => {
+		const fetchAllArtist = async () => {
 			try {
-				const response = await axios.get("/artwork/ongoing-auctions");
-				const data = await response.data.data;
-				console.log("live Auction", data);
-				setLiveArtwork(data);
+				const response = await axios.get("/artist/get-artists");
+				const data = await response.data.artists;
+				console.log("All Artist", data);
+				setArtists(data);
 			} catch (error) {
-				console.error("Error fetching Live Auctions:", error);
-			}
-		};
-
-		const fetchAllAuctions = async () => {
-			try {
-				const response = await axios.get("/auction/get-auctions");
-				const data = await response.data.allAuctions.rows;
-				console.log("All Auction", data);
-				setAllAuctions(data);
-			} catch (error) {
-				console.error("Error fetching Live Auctions:", error);
+				console.error("Error fetching Artist:", error);
 			}
 		};
 
 		fetchArtworks();
 		fetchLiveArtworks();
 		fetchAllAuctions();
+		fetchAllArtist();
+		fetchUpcomingArtworks();
+		// fetchAllArtworksByArtist();
 	}, []);
 
-	return <ProductContext.Provider value={{ products, liveArtwork, allAuctions }}>{children}</ProductContext.Provider>;
+	return (
+		<ProductContext.Provider
+			value={{ products, liveArtwork, allAuctions, artworksByArtist, bidPrice, setBidPrice, loading, fetchAllArtworksByArtist, artists, upcomingArtwork, fetchArtworks, fetchLiveArtworks,fetchUpcomingArtworks,loadAuction }}>
+			{children}
+		</ProductContext.Provider>
+	);
 };
 
 export { ProductContext, ProductProvider };

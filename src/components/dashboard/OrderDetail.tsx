@@ -1,178 +1,282 @@
-import React from 'react';
-import { HiArrowLongLeft } from 'react-icons/hi2';
-import styled  from 'styled-components';
-import image from '../../assets/GalleryImages/Art6.jpeg';
-import { Link } from 'react-router-dom';
-// import { orders } from './Order';
+import React, { useEffect, useState } from "react";
+import { HiArrowLongLeft } from "react-icons/hi2";
+import styled from "styled-components";
+import image from "../../assets/GalleryImages/Art6.jpeg";
+import { Link } from "react-router-dom";
+import axios from '../../Service/axios';
 import { useParams } from "react-router";
+import BuyerImg from "../../assets/profile pic.jpeg";
 
+
+
+  
 
 const OrderDetail = () => {
-    // const { id } = useParams()
+  const role = localStorage.getItem("role");
+  const { id } = useParams();
+  const [order, setOrder] = useState({}) as any
+  const [user, setUser] = useState() as any
+  const [art, setArt] = useState() as any
+  const [artist, setArtist] = useState() as any
+  let email = "";
+  const firstname = "";
+  const surname = "";
+    useEffect(() => {
+      if(role == "Artist"){
+        axios.get(`/artist/get-one-order/${id}`).then((res)=>{
+            setOrder(res.data.order)
+            setUser(res.data.user)
+            setArt(res.data.art)
+            console.log(res.data.art)
+        }).catch((error)=> console.log(error))
+      }else{
+        console.log(id)
+        axios.get(`/users/get-one-user-order/${id}`).then((res)=>{
+            setOrder(res.data.order)
+            setUser(res.data.user)
+            setArt(res.data.art)
+            setArtist(res.data.artist)
+            console.log(res.data.art)
+        }).catch((error)=> console.log(error))
+      }
+},[])
+    
+    const options: any = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+    const time = new Date(order.createdAt).toLocaleDateString('en-GB', options)
+    console.log(time)
   return (
     <Main>
-        <Link to={'/dashboard/order'}>
-        <h1><HiArrowLongLeft/></h1>
-        </Link>
-        
+      <Link to={"/dashboard/order"}>
+        <h1>
+          <HiArrowLongLeft />
+        </h1>
+      </Link>
+
       <First>
-            <h2>Order details</h2>
-            <Spanned>
-                <Detail>Order No: <span>F711060151001</span></Detail>
-                <Detail>Order Date: <span>12 June 2023</span></Detail>
-                <Detail>Tracking ID: <span>F711060151001</span></Detail>
-                <Detail>Delivery fee: <span>$2,000</span></Detail>
-                <Detail>Total: <span>$15,000</span></Detail>
-            </Spanned>      
+        <h2>Order details</h2>
+        <Spanned>
+          <Detail>
+
+            {/* Render if role is equal to Artist */}
+           {role == "Artist" ? <h3>Buyer:</h3>:""}
+            {role == "Artist" ?<Buyer>
+                <div className="buyerImg" style={{backgroundImage: `${order.profilePic}`}}>
+                  {/* <img src={order.buyerImg} alt="image" /> */}
+                </div>
+
+                <div className="buyerDetails">
+                  <span>
+                    <p>{user?.firstname+" "+user?.surname}</p>
+                  </span>
+                  <p>{user?.email}</p>
+                </div>
+            </Buyer>:""}
+          </Detail>
+          <Detail>
+            Order No: <span>{order.paymentReference}</span>
+          </Detail>
+          <Detail>
+            Order Date: <span>{time}</span>
+          </Detail>
+          <Detail>
+            Tracking ID: <span>F711060151001</span>
+          </Detail>
+          <Detail>
+            Delivery fee: <span>$2,000</span>
+          </Detail>
+          <Detail>
+            Total: <span>{order.price}</span>
+          </Detail>
+        </Spanned>
       </First>
       <Second>
-            <h2>Payment & Delivery details</h2>
-            <Spanned>
-                <Detail>Payment Method: <span>Debit Card</span></Detail>
-                <Detail>Delivery Address: <span>32 Rasaq-Eletu Way Canal West Residences Osapa London Lekki Phase2</span></Detail>
-                <Detail>Phone Number: <span>081234548661</span></Detail>
-            </Spanned>
+        <h2>Payment & Delivery details</h2>
+        <Spanned>
+          <Detail>
+            Payment Method: <span>Debit Card</span>
+          </Detail>
+          <Detail>
+            Delivery Address:{" "}
+            <span>
+            {user?.address}
+            </span>
+          </Detail>
+          <Detail>
+            Phone Number: <span>{user?.phone}</span>
+          </Detail>
+        </Spanned>
       </Second>
       <Third>
-      <h2>Item details</h2>
-      <ImgSpan>
-      <div>
+        <h2>Item details</h2>
+        <ImgSpan>
+          <div>
             <Img>
-                <img src={image} alt="image" />
+              <img src={art?.imageUrl} alt="image" />
             </Img>
-        </div>
-        <Spanned>
+          </div>
+          <Spanned>
             <h2>Spirit of Nigeria</h2>
             <div>
-                <h4>Item Price:</h4>
-                <p>$12,000</p>
+              <h4>Item Price:</h4>
+              <p>{order.price - 3000}</p>
             </div>
+
+            {/* Render if Role is equal to User */}
+            { role == "User" ? <div>
+               <h4>Artist:</h4>
+              <p>{artist?.firstname+" "+ artist?.surname}</p> 
+            </div> :""}
             <div>
-                <h4>Artist:</h4>
-                <p>Ben David</p>
-            </div>
-            <div>
-                <h4>Quantity:</h4>
-                <p>1</p>
+              <h4>Quantity:</h4>
+              <p>1</p>
             </div>
             <a href="#">Buy Again</a>
-        </Spanned>
-            
-      </ImgSpan>
-        
+          </Spanned>
+        </ImgSpan>
       </Third>
     </Main>
-  )
-}
+  );
+};
 
-export default OrderDetail
+export default OrderDetail;
 
+export const Buyer = styled.div`
+  width: 25%;
+  height: 39px;
+  gap: 3px;
+  display: flex;
+  justify-content: space-between;
+  /* background-color: red; */
+
+  .buyerImg {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    /* background-color: red; */
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* img {
+    object-fit: fill;
+    position: absolute;
+  } */
+
+  span {
+    font-size: 16px;
+    font-family: "Montserrat", sans-serif;
+    line-height: 19.5px;
+    font-weight: 500;
+  }
+
+  p {
+    font-size: 14px;
+    font-family: "Montserrat", sans-serif;
+  }
+`;
 
 const Spanned = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
 
-    span{
-        color: grey;
-    }
+  span {
+    color: grey;
+  }
 
-    p{
-        color: grey;
-    }
+  p {
+    color: grey;
+  }
 
-    a{
-        background-color: skyblue;
-        text-decoration: none;
-        color:blue;
-        padding: 10px 5px;
-        border-radius: 15px;
-        font-size: 15px;
-        text-align: center;
-    }
+  a {
+    background-color: skyblue;
+    text-decoration: none;
+    color: blue;
+    padding: 10px 5px;
+    border-radius: 15px;
+    font-size: 15px;
+    text-align: center;
+  }
 
-    @media (max-width: 768px) {
-		text-align: left;
-	}
+  @media (max-width: 768px) {
+    text-align: left;
+  }
 `;
 
 const ImgSpan = styled.div`
-    display: flex;
-    justify-content: space-between;
+  display: flex;
+  justify-content: space-between;
 
-    @media (max-width: 768px) {
-		flex-direction: column;
-	}
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 `;
 
 const First = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    border-bottom: 3px solid grey;
-    padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  border-bottom: 3px solid grey;
+  padding-bottom: 20px;
 
-    span{
-        font-weight: lighter;
-    }
+  span {
+    font-weight: lighter;
+  }
 `;
 
-
 const Second = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    border-bottom: 3px solid grey;
-    padding-bottom: 20px;
-    
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  border-bottom: 3px solid grey;
+  padding-bottom: 20px;
 `;
 
 const Third = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
 
-    img{
-        height: 200%;
-        width: 200%;
-        background-color: black;
-    }
+  img {
+    height: 200%;
+    width: 200%;
+    background-color: black;
+  }
 `;
 
 const Img = styled.div`
-    width: 130px;
-    height: 50%;
+  width: 130px;
+  height: 50%;
 `;
 const Detail = styled.h3`
+  display: flex;
+  justify-content: space-between;
+  span {
+    text-align: right;
+    font-weight: lighter;
+    width: 20%;
+  }
+  @media (max-width: 768px) {
+    width: 100%;
     display: flex;
-    justify-content: space-between;
-    span{
-       text-align: right;
-        font-weight: lighter ;
-        width: 20%;
+    gap: 10px;
+    justify-content: flex-start;
+    span {
+      text-align: left;
+      width: 40%;
     }
-    @media (max-width: 768px) {
-        width: 100%;
-        display: flex;
-        gap: 10px;
-        justify-content: flex-start;
-        span{
-            text-align: left;
-            width: 40%;
-        }
-	}
+  }
 `;
 
 const Main = styled.div`
-    display: flex;
-    width: 90%;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  width: 90%;
+  flex-direction: column;
+  gap: 20px;
 
-    h1{
-        font-size: 70px;
-        color: black;
-    }
-    
+  h1 {
+    font-size: 70px;
+    color: black;
+  }
 `;

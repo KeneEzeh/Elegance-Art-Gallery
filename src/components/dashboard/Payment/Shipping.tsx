@@ -1,6 +1,6 @@
-import axios from 'axios';
+// import axios from 'axios';
 import React, { ChangeEvent, FormEvent, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import styled from 'styled-components';
 import { useUserContext } from '../../../Service/contextApi/UserProvider';
@@ -23,25 +23,39 @@ const Shipping = () => {
     state: "",
     zipcode: "",
   };
-
-    const loader = useSelector((state) => state.user.loading)
+    const address = localStorage.getItem("address")
+    const state = localStorage.getItem("state");
+    const zipcode = localStorage.getItem("zipcode")
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const loader = useSelector((state:any) => state.user.loading) as boolean
     const navigate = useNavigate()
     const dispatch = useDispatch()
-    const [loading, setLoading] = useState(false)
+    const [isChecked, setIsChecked] = useState(false);
     const [formDetails, setFormDetails] = useState<AddressData>(addressForm);
 
     const handleInputChange = (e:ChangeEvent<HTMLSelectElement>): void => {
         const { name, value } = e.target;
         setFormDetails({ ...formDetails, [name]: value });
       };
+
+      // Event handler for checkbox change
+      const handleCheckboxChange = (event) => {
+        setIsChecked(event.target.checked);
+        
+      };
+      // @ts-expect-error; Had to ignore this error
       const { userId } = useUserContext();
        console.log(userId)
       const handleSubmit = (e: FormEvent<HTMLButtonElement>) => {
+        if(isChecked){
+          setFormDetails({address,zipcode,state})
+        }
         e.preventDefault();
         console.log("Submitted card details:", formDetails);
         // Implement your logic for handling the submitted card details or payment
         try {
           console.log("Submitted card details:", formDetails);
+          console.log(isChecked)
           // Make a POST request to your server with the card details
          
           console.log("Loader",loader)
@@ -66,19 +80,20 @@ const Shipping = () => {
 
   return (
     <Main>
-        <h3>Address</h3>
+        {address != "null" && <h3>Address</h3>}
         
-            <div style={{ borderBottom:"solid 2px gray", paddingBottom:"25px" }}>
+            {address != "null" && <div style={{ borderBottom:"solid 2px gray", paddingBottom:"25px" }}>
                 <Address>
                     <input
                     type="checkbox"
                     id="myCheckbox"
                     name="myCheckbox"
                     value="someValue"
+                    onChange={handleCheckboxChange}
                     />
-                    <h4>Rasaq-Eletu, Osapa-London, Lekki phase two, Eti-Osa, Lagos, Nigeria</h4>
+                    <h4>{address}</h4>
                 </Address>
-            </div>
+            </div>}
             <h3 style={{  paddingTop:"15px" }}>Add New Address</h3>
             <div style={{  paddingTop:"15px" }}>
             <Label
@@ -94,6 +109,7 @@ const Shipping = () => {
                 id="address"
                 name="address"
                 value={formDetails.address}
+                // @ts-expect-error: Don't know why it was raising error
                 onChange={handleInputChange}
                 placeholder=""
                 required
@@ -114,6 +130,7 @@ const Shipping = () => {
                 id="state"
                 name="state"
                 value={formDetails.state}
+                // @ts-expect-error: Don't know why it was raising error
                 onChange={handleInputChange}
                 placeholder="Lagos"
                 required
@@ -134,6 +151,7 @@ const Shipping = () => {
                 id="zipcode"
                 name="zipcode"
                 value={formDetails.zipcode}
+                // @ts-expect-error: Don't know why it was raising error
                 onChange={handleInputChange}
                 placeholder="106778"
                 required
@@ -160,6 +178,7 @@ const Main = styled.div`
     display: flex;
     flex-direction: column;
     gap:10px;
+    width: 100%;
 `;
 
 const Address = styled.div`

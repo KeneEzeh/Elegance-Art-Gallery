@@ -3,7 +3,7 @@ import { BsEyeSlash, BsEye } from "react-icons/bs";
 import BackgroundPic from "../assets/backgroundPic.svg";
 import googleIcon from "../components/images/goggle.svg"
 import React, { useState, ChangeEvent, FormEvent } from 'react';
-import {toast} from "react-toastify"
+import { toast } from "react-toastify"
 import axios from "../Service/axios";
 import { useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
@@ -68,7 +68,7 @@ const Register = () => {
 
                     console.log("User Created Successfuly, Check your email to activate your account")
                 }
-            }).catch((err)=>{
+            }).catch((err) => {
                 setLoading(!loading)
                 toast.error(err.response.data.error);
                 console.log(err.response.data.error)
@@ -225,15 +225,15 @@ const Register = () => {
 
                         <br />
                         <button className="send-btn send-txt" onClick={onSubmit}>
-                        <BeatLoader
+                            <BeatLoader
                                 color="#fff"
                                 loading={loading}
                                 // cssOverride={override}
-                                size={20}
+                                size={10}
                                 aria-label="Loading Spinner"
                                 data-testid="loader"
                             />
-                            Sign up
+                            {!loading? "Sign Up": ""}
                         </button>
                         <br />
                         <StyledParagraph>Already have an account? <SignInLink href="/login">Login here</SignInLink></StyledParagraph>
@@ -487,7 +487,7 @@ line-height: normal;
   }
   }
 `;
-  
+
 
 const SignInLink = styled.a`
     color: var(--primary-royal-blue, #0000CD);

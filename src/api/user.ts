@@ -1,10 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // import axios, { AxiosError } from "axios";
 import { UserActions } from "../store/user";
 import axios from "../Service/axios";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { AxiosError } from "axios";
 
 export const base_url = "http://localhost:5000";
 
 const userId = localStorage.getItem("userId");
+const role = localStorage.getItem("role");
 
 export const loginUser = async (formData: any, dispatch: any) => {
 	try {
@@ -14,8 +18,13 @@ export const loginUser = async (formData: any, dispatch: any) => {
 		localStorage.setItem("token", response.data.token);
 		localStorage.setItem("username", response.data.user.firstname);
 		localStorage.setItem("userId", response.data.user.id);
+		localStorage.setItem("address", response.data.user.address);
+		localStorage.setItem("zipcode", response.data.user.zipcode);
+		localStorage.setItem("state", response.data.user.state);
+		// response.setItem("artId", response.data.user.artWorkid)
 		localStorage.setItem("role", response.data.role);
         localStorage.setItem("email", response.data.user.email);
+		localStorage.setItem("profilePic", response.data.user.profilePic);
 		console.log(response.data);
 		dispatch(UserActions.endLoading());
 		dispatch(UserActions.loginUser(response.data.user));
@@ -30,7 +39,6 @@ export const loginUser = async (formData: any, dispatch: any) => {
 	}
 };
 
-
 export const paystackVerify = async (cardDetails: any, dispatch: any) => {
 	try {
 		dispatch(UserActions.startLoading());
@@ -38,34 +46,35 @@ export const paystackVerify = async (cardDetails: any, dispatch: any) => {
         dispatch(UserActions.paySuccess())
         const response = await axios.post(`${base_url}/payment/verify`, cardDetails);
 		console.log(response.status);
-        
-        response.status == 200 ? dispatch(UserActions.paySuccess()):dispatch(UserActions.payFail())
+
+		response.status == 200 ? dispatch(UserActions.paySuccess()) : dispatch(UserActions.payFail());
 		dispatch(UserActions.endLoading());
 		dispatch(UserActions.paystackVerify(response.data));
 		console.log("Store...", response.data);
 		return response;
-	} catch (err: unknown) {
+	} catch (err: AxiosError | any) {
 		console.log("Store", cardDetails);
 		console.log(err);
 		dispatch(UserActions.endLoading());
-        // dispatch(UserActions.payFail())
+		// dispatch(UserActions.payFail())
 		return err.response;
 	}
 };
 
-
 export const shipping = async (formDetails: any, dispatch: any) => {
 	try {
 		dispatch(UserActions.startLoading());
-        dispatch(UserActions.paySuccess())
-        const response = await axios.post(`${base_url}/delivery/${userId}/add-address`, formDetails);
+		dispatch(UserActions.paySuccess());
+		console.log(formDetails)
+		const response = (role == "User" )? await axios.post( `${base_url}/delivery/${userId}/add-address`, formDetails) :await axios.post(
+				`${base_url}/delivery/${userId}/add-artist-address`, formDetails);
 		console.log(response.data);
-        
+
 		dispatch(UserActions.endLoading());
 		dispatch(UserActions.shipping(response.data));
 		console.log("Store", response.data);
 		return response;
-	} catch (err: unknown) {
+	} catch (err: AxiosError | any) {
 		console.log("Store", formDetails);
 		console.log(err);
 		dispatch(UserActions.endLoading());
@@ -85,6 +94,23 @@ export const getUser = async (dispatch: any) => {
 		const data = response.data;
 		console.log(data);
 		dispatch(UserActions.getUser(data));
+	} catch (error) {
+		console.log(error);
+	}
+};
+
+export const getBids = async (productid, dispatch: any) => {
+	try {
+		const response = await axios.get(`${base_url}/bids`);
+
+		// console.log('resp',response.data.name)
+		if (!response.data) {
+			throw new Error("error fetching data");
+		}
+
+		const data = response.data;
+		console.log(data);
+		dispatch(UserActions.getBids(data));
 	} catch (error) {
 		console.log(error);
 	}
