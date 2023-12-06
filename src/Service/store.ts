@@ -15,7 +15,7 @@ const store = createStore(
     compose(applyMiddleware(...middleware))
 );
 
-
+export type AppDispatch = typeof store.dispatch;
 export default store;
 
 

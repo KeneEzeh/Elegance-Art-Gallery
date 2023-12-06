@@ -108,8 +108,9 @@ interface Config {
 		setMiniPrice(product.price * 100);
 		console.log(miniPrice);
 		console.log(art)
+		console.log(artId)
 		handlePayment();
-		navigate(`/dashboard/payment-info/${artId}`);
+		// navigate(`/dashboard/payment-info/${artId}`);
 	};
 	console.log(artWork);
 
