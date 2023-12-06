@@ -21,9 +21,9 @@ const Showroom = () => {
 		return () => {
 			isMounted = false;
 		};
-	}, []);
+	}, [fetchAllArtworksByArtist]);
 
-	const getArtDetails = (artId: number) => {
+	const getArtDetails = (artId: string) => {
 		console.log(artId);
 		navigate(`/dashboard/showroom-detail/${artId}`);
 	};

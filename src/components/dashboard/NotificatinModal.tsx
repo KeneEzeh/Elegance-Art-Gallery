@@ -167,7 +167,7 @@ const Modal = styled.div`
   }
 `;
 
-export const Buyer = styled.div`
+ const Buyer = styled.div`
   width: 100%;
   height: 48px;
   gap: 10px;

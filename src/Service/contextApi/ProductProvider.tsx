@@ -1,36 +1,50 @@
 import React, { createContext, useState, useEffect, ReactNode } from "react";
 import axios from "../axios";
+import { Artist } from "../../components/dashboard/helper/Card";
 
 interface IProduct {
-	artwork: any;
-	id: number;
-	name: string;
-	price: number;
-	likes: number;
-	address: string;
-	artist: string;
-	img: string;
-	auctionDate: string;
-	time: string;
+	id:string;
+	artName: string;
+	description: string;
+	artistID: string;
+	soldOut: boolean;
+	artClass: string;
+	imageUrl: string;
 	category: string;
+	price: number;
+	artist: Artist;
+	createdAt: string;
+	bid:[];
+}
+
+export interface IAuction {
+	id: string;
+	artworkId: string;
+	startingPrice: number;
+	currentPrice: number;
+	status: string;
+	startDate: string;
+	endDate: string;
+	artwork: IProduct;
 }
 
 interface ProductContextProps {
 	products: IProduct[];
-	liveArtwork: IProduct[];
-	allAuctions: IProduct[];
+	liveArtwork: IAuction[];
+	allAuctions: IAuction[];
 	artworksByArtist: IProduct[];
 	bidPrice: number;
 	setBidPrice: (bidPrice: number) => void;
 	loading: boolean;
 	fetchAllArtworksByArtist: () => void;
 	artists: { [key: string]: string | number }[];
-	upcomingArtwork: IProduct[];
+	upcomingArtwork: IAuction[];
 	fetchArtworks:() => void;
 	fetchLiveArtworks: () => void;
 	fetchUpcomingArtworks:() => void;
 	loadAuction:boolean;
 }
+
 
 const ProductContext = createContext<ProductContextProps | undefined>(undefined);
 
@@ -40,14 +54,14 @@ interface ProductProviderProps {
 
 const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	const [products, setProducts] = useState<IProduct[]>([]);
-	const [liveArtwork, setLiveArtwork] = useState<IProduct[]>([]);
-	const [upcomingArtwork, setUpcomingArtwork] = useState<IProduct[]>([]);
-	const [allAuctions, setAllAuctions] = useState<IProduct[]>([]);
+	const [liveArtwork, setLiveArtwork] = useState<IAuction[]>([]);
+	const [upcomingArtwork, setUpcomingArtwork] = useState<IAuction[]>([]);
+	const [allAuctions, setAllAuctions] = useState<IAuction[]>([]);
 	const [artworksByArtist, setArtworksByArtist] = useState<IProduct[]>([]);
 	const [artists, setArtists] = useState([]);
 	const [loading, setLoading] = useState<boolean>(false);
 	const [loadAuction, setloadAuction] = useState<boolean>(false);
-	const [bidPrice, setBidPrice] = useState(0);
+	const [bidPrice, setBidPrice] = useState(1000);
 
 	const fetchAllArtworksByArtist = async () => {
 		setLoading(true);

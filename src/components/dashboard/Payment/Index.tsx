@@ -1,29 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useContext, useEffect, useState } from "react";
+
+import React, { useContext, useEffect } from "react";
 import styled from "styled-components";
 import { timeIcon, arrowLeft } from "../../../assets/dashboard";
 import { Link, useParams } from "react-router-dom";
-import { useUserContext } from "../../../Service/contextApi/UserProvider";
 import { TbCurrencyNaira } from "react-icons/tb"
 import Shipping from "./Shipping";
 import { Art } from "../helper/Card";
 import { ProductContext } from "../../../Service/contextApi/ProductProvider";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import { formatDate, numberWithCommas } from "../utils";
 
 const Payment = () => {
-  // @ts-expect-error: Don't know why it was raising error
-  const { arts } = useUserContext();
+  // const { arts } = useUserContext();
   const status = useSelector((state:any) => state.user.payStatus)as boolean
     
-	const dispatch = useDispatch();
 
   const { products } = useContext(ProductContext);
 
-  const [drop, setDrop] = useState(true)
+  // const [drop, setDrop] = useState(true)
   const [add, setAdd] = React.useState<Art[]>([]);
 
-
+  console.log(add)
   const { atId } = useParams();
   console.log(atId)
 
@@ -33,22 +31,20 @@ const Payment = () => {
       setAdd(JSON.parse(carts));
     }
   }, []);
-  // @ts-expect-error: Don't know why it was raising error
+
   const product = products.find((p) => p.id === atId);
   console.log(product)
   if (!product) {
     return <p>Product not found</p>;
   }
-  // @ts-expect-error: Don't know why it was raising error
-  const { artName, price, likes, address, artist, imageUrl, bidTime, time, category } = product;
-  // @ts-expect-error: Don't know why it was raising error
-  const {firstname} = artist
+  
+  const { artName, price, imageUrl, createdAt } = product;
 
 
-  const handleNextButtonClick = () => {
-    // Toggle the state to switch between PaymentInfo and Shipping components
-    setDrop(status);
-  };
+  // const handleNextButtonClick = () => {
+  //   // Toggle the state to switch between PaymentInfo and Shipping components
+  //   setDrop(status);
+  // };
 
 
   return (
@@ -68,13 +64,13 @@ const Payment = () => {
           <h1>{artName}</h1>
           <FlexIcon>
             <img src={timeIcon} alt="Time icon" />
-            <span>Jun 12, 1990</span>
+            <span>{formatDate(createdAt)}</span>
           </FlexIcon>
           <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
             <h2 style={{ color: "gray" }}>Summary</h2>
             <Butt>
               <h3>Order</h3>
-              <h3><TbCurrencyNaira />{price}</h3>
+              <h3><TbCurrencyNaira />{numberWithCommas(price)}</h3>
             </Butt>
             <Butt>
               <h3>Tax</h3>
@@ -97,7 +93,7 @@ const Payment = () => {
             }}
           >
             <h3>Total:</h3>
-            <h2><TbCurrencyNaira />{price + 3000}</h2>
+            <h2><TbCurrencyNaira />{numberWithCommas(price + 3000)}</h2>
           </div>
         </DetailInfo>
         <DetailInfo2>
@@ -130,7 +126,7 @@ const Payment = () => {
                 Payment Info
               </p> */}
               <p 
-              onClick={()=> setDrop(false)} className={status ? "toggle active" : "toggle"}>Shipping Address</p>
+               className={status ? "toggle active" : "toggle"}>Shipping Address</p>
             </div>
             <Shipping/>
             {/* {status  ? <Shipping/> : <PaymentInfo onNextButtonClick={handleNextButtonClick}/> } */}

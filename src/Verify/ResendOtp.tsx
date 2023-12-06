@@ -14,11 +14,12 @@ const ResendOtp: React.FC = () => {
   const [ email ,  setEmail ] = useState("");
   const navigate = useNavigate();
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  
   const [message, setMessage] = useState("")
   const handleVerification = async (event: FormEvent<HTMLButtonElement>) => {
     event.preventDefault();
     console.log(email)
+    console.log(message)
     //  {
     //   email: email,
     // };
@@ -36,8 +37,8 @@ const ResendOtp: React.FC = () => {
      
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
+    
+    } catch (error) {
       console.log(error.response.data);
     }
   };
@@ -95,7 +96,7 @@ const ResendOtp: React.FC = () => {
 export default ResendOtp;
 
 
-export const BackgroundDiv = styled.div`
+ const BackgroundDiv = styled.div`
   background: url(${BackgroundPic});
   height: 100vh;
   margin: 0;

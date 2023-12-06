@@ -13,7 +13,7 @@ import UploadArtwork from "./UploadArtwork";
 import PaymentModal from "./Payment/Index";
 import CartDetails from "./CartDetails";
 import Index from "../dashboard/Payment/Index";
-import Modal from "./Modal";
+// import Modal from "../";
 import CreateAuction from "./CreateAuction";
 import ShowroomDetail from "./ShowroomDetail";
 
@@ -47,7 +47,7 @@ const AdminDashboard = () => {
 						<Route path="showroom/upload" element={<UploadArtwork />} />
 						<Route path="cart-detail/:cartId" element={<CartDetails />} />
 						<Route path="payment-info/:atId" element={<Index />} />
-						<Route path="/delivery/:artId/add-address" element={<Modal />} />
+						{/* <Route path="/delivery/:artId/add-address" element={<Modal />} /> */}
 						<Route path="showroom" element={<Showroom />} />
 						<Route path="/showroom/upload" element={<UploadArtwork />} />
 						<Route path="/showroom/create-auction/:artId" element={<CreateAuction />} />
@@ -60,6 +60,9 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+interface SidebarProps {
+	showDrawer: boolean; // Define the expected type for the prop
+}
 
 const DashboardContainer = styled.div`
 	display: flex;
@@ -75,7 +78,7 @@ const ContentContainer = styled.div`
 	overflow: hidden;
 `;
 
-const Sidebar = styled.div`
+const Sidebar = styled.div<SidebarProps>`
 	width: 250px;
 	padding: 20px;
 	margin-top: 20px;

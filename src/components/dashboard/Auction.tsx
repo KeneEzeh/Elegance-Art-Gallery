@@ -1,8 +1,7 @@
-import React, { useState, useContext, useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { ContentSection, FeaturedSection } from "./helper/styles";
-import { Art, AuctionCard, LiveAuctionCard, UpcomingAuctionCard } from "./helper/Card";
-import { calendar, time } from "../../assets/dashboard";
-import { timeDiff } from "./utils";
+import { AuctionCard, IAuction, LiveAuctionCard } from "./helper/Card";
+import { time } from "../../assets/dashboard";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import { useNavigate } from "react-router-dom";
 import loadingA from "../../assets/dashboard/loadingA.svg";
@@ -24,7 +23,7 @@ useEffect(() => {
 		};
 },[])
 
-  const bidArtwork = (artId: number) => {
+  const bidArtwork = (artId: string) => {
     navigate(`/dashboard/bid/${artId}`);
   };
 
@@ -35,14 +34,13 @@ useEffect(() => {
         {loadAuction && <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />}
 				{!loadAuction && liveArtwork.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}
         <FeaturedSection>
-          {liveArtwork.length > 0 && liveArtwork.map((artwork:any, index: number) => (
+          {liveArtwork.length > 0 && liveArtwork.map((artwork: IAuction, index: number) => (
             <LiveAuctionCard
               key={index}
               data={artwork}
               whichBid="Last Bid"
               textColor="red"
               icon={time}
-              time={timeDiff(artwork.bidTime)}
               onClick={() => bidArtwork(artwork.id)}
             />
           ))}
@@ -55,7 +53,7 @@ useEffect(() => {
       <ContentSection>
         <h3>Upcoming Auction</h3>
         <FeaturedSection>
-					{upcomingArtwork.length > 0 && upcomingArtwork.map((art: any, index: any) => (
+					{upcomingArtwork.length > 0 && upcomingArtwork.map((art: IAuction, index: number) => (
 						<AuctionCard key={index} data={art} />
 					))}
 				</FeaturedSection>

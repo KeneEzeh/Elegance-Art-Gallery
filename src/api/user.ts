@@ -1,16 +1,24 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // import axios, { AxiosError } from "axios";
 import { UserActions } from "../store/user";
 import axios from "../Service/axios";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { AxiosError } from "axios";
+import { LoginDataType } from "../components/Login";
+import { AppDispatch } from "../store";
+import { AddressData } from "../components/dashboard/Payment/Shipping";
+import { Data } from "../components/dashboard/CartDetails"
 
 export const base_url = "http://localhost:5000";
+//  interface Pay {
+// 	reference:string;
+// 	userEmail:string;
+// 	price:number;
+// 	userId:string;
+// 	artworkid:string;
+// }
 
 const userId = localStorage.getItem("userId");
 const role = localStorage.getItem("role");
 
-export const loginUser = async (formData: any, dispatch: any) => {
+export const loginUser = async (formData: LoginDataType, dispatch: AppDispatch) => {
 	try {
 		dispatch(UserActions.startLoading());
 
@@ -39,7 +47,7 @@ export const loginUser = async (formData: any, dispatch: any) => {
 	}
 };
 
-export const paystackVerify = async (cardDetails: any, dispatch: any) => {
+export const paystackVerify = async (cardDetails: Data, dispatch: AppDispatch) => {
 	try {
 		dispatch(UserActions.startLoading());
         console.log("Verifying payment...")
@@ -52,7 +60,7 @@ export const paystackVerify = async (cardDetails: any, dispatch: any) => {
 		dispatch(UserActions.paystackVerify(response.data));
 		console.log("Store...", response.data);
 		return response;
-	} catch (err: AxiosError | any) {
+	} catch (err) {
 		console.log("Store", cardDetails);
 		console.log(err);
 		dispatch(UserActions.endLoading());
@@ -61,7 +69,7 @@ export const paystackVerify = async (cardDetails: any, dispatch: any) => {
 	}
 };
 
-export const shipping = async (formDetails: any, dispatch: any) => {
+export const shipping = async (formDetails: AddressData, dispatch: AppDispatch) => {
 	try {
 		dispatch(UserActions.startLoading());
 		dispatch(UserActions.paySuccess());
@@ -74,7 +82,7 @@ export const shipping = async (formDetails: any, dispatch: any) => {
 		dispatch(UserActions.shipping(response.data));
 		console.log("Store", response.data);
 		return response;
-	} catch (err: AxiosError | any) {
+	} catch (err) {
 		console.log("Store", formDetails);
 		console.log(err);
 		dispatch(UserActions.endLoading());
@@ -82,7 +90,7 @@ export const shipping = async (formDetails: any, dispatch: any) => {
 	}
 };
 
-export const getUser = async (dispatch: any) => {
+export const getUser = async (dispatch: AppDispatch) => {
 	try {
 		const response = await axios.get(`${base_url}/all`);
 
@@ -99,11 +107,10 @@ export const getUser = async (dispatch: any) => {
 	}
 };
 
-export const getBids = async (productid, dispatch: any) => {
+export const getBids = async (productid, dispatch: AppDispatch) => {
 	try {
 		const response = await axios.get(`${base_url}/bids`);
 
-		// console.log('resp',response.data.name)
 		if (!response.data) {
 			throw new Error("error fetching data");
 		}

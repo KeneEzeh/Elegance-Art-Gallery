@@ -5,7 +5,7 @@ import {
   marisPic,
   arrowLeft,
 } from "../../assets/dashboard";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
 import { useContext } from "react";
 import { useParams } from "react-router-dom";
@@ -13,10 +13,7 @@ import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import { formatDate } from "./utils";
 
 const Detail = () => {
-	const navigate = useNavigate()
 	const { products } = useContext(ProductContext);
-	const { allAuctions } = useContext(ProductContext);
-	const picture = localStorage.getItem("profilePic");
 
 	const { productId } = useParams();
 
@@ -26,7 +23,7 @@ const Detail = () => {
 		return <p>Artwork not found</p>;
 	}
 
-	const { artName, price, likes, artist, description, artClass, imageUrl, category, createdAt } = product;
+	const { artName, artist, description, imageUrl, category, createdAt } = product;
 	const { firstname, surname, address, profilePic } = artist;
 
 
@@ -50,7 +47,7 @@ const Detail = () => {
 				<DetailInfo>
 					<FlexIcon>
 						<img src={loveIcon} alt="Love icon" />
-						<span>{likes ? likes : 30}</span>
+						<span>30</span>
 					</FlexIcon>
 					<ProfileAvatar src={!profilePic? marisPic: profilePic} alt="Profile" />
 					<h3>{`${firstname} ${surname}`}</h3>

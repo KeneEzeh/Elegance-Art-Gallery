@@ -3,14 +3,53 @@ import styled from "styled-components";
 import axios from "../../Service/axios";
 import loadingA from "../../assets/dashboard/loadingA.svg";
 import { Link } from "react-router-dom";
+import { dp } from "../../assets/dashboard";
+import { Art } from "./helper/Card";
+
+export interface User {
+	id: string;
+	firstname: string;
+	surname: string;
+	profilePic: string,
+	email: string;
+	phone: string;
+	password: string;
+	role: string;
+	verificationToken: string;
+	active: boolean;
+	googleId: string;
+	resetPasswordToken: string;
+	otp: number;
+	address: string;
+	state: string;
+	zipcode: number;
+}
+
+export interface Order {
+	id:string;
+    userId:string;
+	artwork:Art;
+    artworkId:string;
+    artistId:string;
+    quantity:number;
+    status:string;
+    paymentReference:string;
+    price:number;
+    checkoutUrl:string;
+    isPaid:boolean;
+	user:User;
+	createdAt:string;
+}
+
+
 
 const Orders = () => {
 	const role = localStorage.getItem("role");
 	const token = localStorage.getItem("token");
 	//   const userId = localStorage.getItem("userId");
 	//   console.log("userId",userId)
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const [orders, setOrders] = useState([]) as any;
+	
+	const [orders, setOrders] = useState<Order[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
@@ -26,17 +65,15 @@ const Orders = () => {
 				axios.get(`/users/get-all-user-orders/${token}`).then((res) => {
 					setOrders(res.data.list);
 					setLoading(false);
-					console.log(orders.id);
 					console.log(res.data.list);
 				});
 			}
 		};
 		fetchOrders();
-	}, []);
+	}, [role,token]);
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const options: any = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-    const time = orders.map((order)=> new Date(order.createdAt).toLocaleDateString('en-GB', options))
+	const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+    const time = orders.map((order:Order)=> new Date(order.createdAt).toLocaleDateString('en-GB', options))
     console.log(time)
 
 	return (
@@ -56,7 +93,7 @@ const Orders = () => {
 								{role == "Artist" ? (
 									<Buyer>
 										<div className="buyerImg">
-											<img src={order.user?.profilePic} alt="image" />
+											<img src={order.user?.profilePic || dp} alt="image" />
 										</div>
 
 										<div className="buyerDetails">
@@ -98,7 +135,7 @@ const Orders = () => {
 	);
 };
 
-export const Buyer = styled.div`
+ const Buyer = styled.div`
 	width: 100%;
 	height: 39px;
 	gap: 3px;
@@ -108,7 +145,6 @@ export const Buyer = styled.div`
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
-		background-color: red;
 		position: relative;
 		overflow: hidden;
 	}

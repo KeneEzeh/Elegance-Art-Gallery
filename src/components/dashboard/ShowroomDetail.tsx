@@ -23,7 +23,7 @@ const ShowroomDetail = () => {
 		return <p>Artwork not found</p>;
 	}
 
-	const { artName, price, likes, artist, description, artClass, imageUrl, category, createdAt } = product;
+	const { artName, artist, description, imageUrl, category, createdAt } = product;
 	const { firstname, surname, address } = artist;
 
 	const onChange = () => {
@@ -52,7 +52,7 @@ const ShowroomDetail = () => {
 				<DetailInfo>
 					<FlexIcon>
 						<img src={loveIcon} alt="Love icon" />
-						<span>{likes ? likes : 30}</span>
+						<span>20</span>
 					</FlexIcon>
 					<ProfileAvatar src={!picture ? marisPic : picture} alt="Profile" />
 					<h3>{`${firstname} ${surname}`}</h3>

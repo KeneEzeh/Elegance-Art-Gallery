@@ -29,7 +29,7 @@ export const dateDiff = (inputDate1: string, inputDate2: string) => {
 	const date2 = new Date(inputDate2);
 
 	// Calculate the difference in milliseconds
-	const timeDifference = Math.abs(date2 - date1);
+	const timeDifference = Math.abs(date2.getTime() - date1.getTime());
 
 	// Convert the time difference to hours and minutes
 	const hours = Math.floor(timeDifference / 3600000); // 1 hour = 3600000 milliseconds

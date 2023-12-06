@@ -1,8 +1,7 @@
 import { useContext, useState } from "react";
-import { Art, ArtCard, AuctionCard, Card } from "./helper/Card";
+import { Art, ArtCard, AuctionCard, IAuction } from "./helper/Card";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArtistSection, ContentSection, FeaturedSection } from "./helper/styles";
-import { artists } from "./data/index";
+import { ContentSection, FeaturedSection } from "./helper/styles";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import { toast } from "react-toastify";
 import styled from "styled-components";
@@ -26,10 +25,10 @@ const ArtList = () => {
 		toast.error("Auction not found");
 	}
 
-	const artworkOnSale = allproducts.filter((p: any) => p.artClass === "Sale");
+	const artworkOnSale = allproducts.filter((p: Art) => p.artClass === "Sale");
 	// const artworkOnAuction = allproducts.filter((p: any) => p.artClass === "Auction");
 
-	const getArtDetails = (artId: number) => {
+	const getArtDetails = (artId: string) => {
 		navigate(`/dashboard/detail/${artId}`);
 	};
 
@@ -39,7 +38,7 @@ const ArtList = () => {
 			return toast.error("Art already in cart");
 		}
 
-		const art = products.find((p: any) => p.id === artId);
+		const art = products.find((p) => p.id === artId);
 
 		// Using the callback form of setCarts to ensure i'm using the latest state
 		setCarts((prevCarts) => {
@@ -56,7 +55,7 @@ const ArtList = () => {
 				<Title>{name} Art on Sale</Title>
 				{artworkOnSale.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}
 				<FeaturedSection>
-					{artworkOnSale.map((art, index) => (
+					{artworkOnSale.map((art: Art, index) => (
 						<ArtCard key={index} data={art} showCart={true} viewDetail={() => getArtDetails(art.id)} addToCart={() => addToCartHandler(art.id)} />
 					))}
 				</FeaturedSection>
@@ -66,7 +65,7 @@ const ArtList = () => {
 				<Title>Auctions</Title>
 				{auctionBycategory.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}{" "}
 				<FeaturedSection>
-					{auctionBycategory.map((art: any, index: any) => (
+					{auctionBycategory.map((art: IAuction, index: number) => (
 						<AuctionCard key={index} data={art} />
 					))}
 				</FeaturedSection>

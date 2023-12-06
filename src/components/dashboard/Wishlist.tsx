@@ -13,7 +13,7 @@ const Wishlist = () => {
 		}
 	}, []);
 	console.log(carts);
-	const artWorks = (artId: number) => {
+	const artWorks = (artId: string) => {
 		navigate(`/dashboard/cart-detail/${artId}`);
 	};
 	return (

@@ -1,14 +1,15 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { marisPic } from "../../assets/dashboard";
 import styled from "styled-components";
 import { numberWithCommas } from "./utils";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useParams } from "react-router-dom";
+// import { useParams } from "react-router-dom";
 import { UserActions } from "../../store/user";
 import { useDispatch, useSelector } from "react-redux";
 import BeatLoader from "react-spinners/BeatLoader";
+import { State } from "./Bid";
 
 const BidForm = ({
   price,
@@ -17,28 +18,26 @@ const BidForm = ({
   price: number;
   auctionId: string;
 }) => {
-  const { productId } = useParams();
+  // const { productId } = useParams();
   const dispatch = useDispatch();
   const { bidPrice, setBidPrice } = useContext(ProductContext);
-  const [user, setUser] = useState(null);
-  const [bid, setBid] = useState({});  
+    
   const token = localStorage.getItem("token");
-  const bidUser = useSelector((state) => state.user.bids)
-  const loader = useSelector((state) => state.user.loading);
+  const bidUser = useSelector((state:State) => state.user.bids)
+  const loader = useSelector((state:State) => state.user.loading);
   console.log("bidUser", bidUser);
-  const latest = bidUser?.bids?.length > 0 && bidUser.bids[0];
 
-  console.log("latest",latest)
   const addPriceHandler = () => {
-    setBidPrice((prev: number) => prev + 1000);
+    setBidPrice(bidPrice + 1000);
   };
   const subPriceHandler = () => {
-    setBidPrice((prev: number) => prev > price ? prev - 1000 : prev);
+    setBidPrice(bidPrice > price ? bidPrice - 1000 : bidPrice);
     console.log(price)
   };
 
   useEffect(() => {
     console.log("Updated bidPrice:", bidPrice);
+    // setBidPrice(price)
   }, [bidPrice]);
 
   const biddingHandler = async (e) => {
@@ -61,8 +60,6 @@ const BidForm = ({
         )
         .then((res) => {
           console.log("response data", res.data);
-          setBid(res?.data.bid);
-          setUser(res?.data.user);
           toast.success(res.data.msg);
           dispatch(UserActions.endLoading())
           // Handle the response as needed

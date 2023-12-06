@@ -119,10 +119,6 @@ const Container = styled.div`
   }
 `;
 
-const SearchBtn = styled.img`
-  
-`;
-
 const Card = styled.div`
   text-align: center;
   font-family: "Montserrat";

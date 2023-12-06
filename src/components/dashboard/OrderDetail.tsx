@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { HiArrowLongLeft } from "react-icons/hi2";
 import styled from "styled-components";
-import image from "../../assets/GalleryImages/Art6.jpeg";
 import { Link } from "react-router-dom";
 import axios from '../../Service/axios';
 import { useParams } from "react-router";
-import BuyerImg from "../../assets/profile pic.jpeg";
+import { Order, User } from "./Order";
+import { Art, Artist } from "./helper/Card";
 
 
 
@@ -14,20 +14,18 @@ import BuyerImg from "../../assets/profile pic.jpeg";
 const OrderDetail = () => {
   const role = localStorage.getItem("role");
   const { id } = useParams();
-  const [order, setOrder] = useState({}) as any
-  const [user, setUser] = useState() as any
-  const [art, setArt] = useState() as any
-  const [artist, setArtist] = useState() as any
-  let email = "";
-  const firstname = "";
-  const surname = "";
+  const [order, setOrder] = useState<Order>()
+  const [user, setUser] = useState <User>()
+  const [art, setArt] = useState <Art>()
+  const [artist, setArtist] = useState <Artist>()
     useEffect(() => {
       if(role == "Artist"){
+        console.log(id)
         axios.get(`/artist/get-one-order/${id}`).then((res)=>{
             setOrder(res.data.order)
             setUser(res.data.user)
             setArt(res.data.art)
-            console.log(res.data.art)
+            console.log("orders...",res.data.order)
         }).catch((error)=> console.log(error))
       }else{
         console.log(id)
@@ -36,13 +34,13 @@ const OrderDetail = () => {
             setUser(res.data.user)
             setArt(res.data.art)
             setArtist(res.data.artist)
-            console.log(res.data.art)
+            console.log("orders...",res.data.artist)
         }).catch((error)=> console.log(error))
       }
-},[])
+},[id,role])
     
-    const options: any = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-    const time = new Date(order.createdAt).toLocaleDateString('en-GB', options)
+    const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+    const time = new Date(order?.createdAt).toLocaleDateString('en-GB', options)
     console.log(time)
   return (
     <Main>
@@ -60,7 +58,7 @@ const OrderDetail = () => {
             {/* Render if role is equal to Artist */}
            {role == "Artist" ? <h3>Buyer:</h3>:""}
             {role == "Artist" ?<Buyer>
-                <div className="buyerImg" style={{backgroundImage: `${order.profilePic}`}}>
+                <div className="buyerImg" style={{backgroundImage: `${user?.profilePic}`}}>
                   {/* <img src={order.buyerImg} alt="image" /> */}
                 </div>
 
@@ -73,7 +71,7 @@ const OrderDetail = () => {
             </Buyer>:""}
           </Detail>
           <Detail>
-            Order No: <span>{order.paymentReference}</span>
+            Order No: <span>{order?.paymentReference}</span>
           </Detail>
           <Detail>
             Order Date: <span>{time}</span>
@@ -85,7 +83,7 @@ const OrderDetail = () => {
             Delivery fee: <span>$2,000</span>
           </Detail>
           <Detail>
-            Total: <span>{order.price}</span>
+            Total: <span>{order?.price}</span>
           </Detail>
         </Spanned>
       </First>
@@ -118,7 +116,7 @@ const OrderDetail = () => {
             <h2>Spirit of Nigeria</h2>
             <div>
               <h4>Item Price:</h4>
-              <p>{order.price - 3000}</p>
+              <p>{order?.price - 3000}</p>
             </div>
 
             {/* Render if Role is equal to User */}
@@ -140,7 +138,7 @@ const OrderDetail = () => {
 
 export default OrderDetail;
 
-export const Buyer = styled.div`
+ const Buyer = styled.div`
   width: 25%;
   height: 39px;
   gap: 3px;

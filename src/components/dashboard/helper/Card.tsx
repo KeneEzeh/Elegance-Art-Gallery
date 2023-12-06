@@ -1,34 +1,53 @@
 import styled from "styled-components";
 import { marisPic, location, loveIconWhite, timeIcon } from "../../../assets/dashboard";
 import { FlexIcon } from "./styles";
-import { dateDiff, formatDate, formatDateByYear, numberWithCommas } from "../utils";
+import { dateDiff, formatDateByYear, numberWithCommas } from "../utils";
 import { TbCurrencyNaira } from "react-icons/tb";
-import { calendar } from "../../../assets/dashboard/index";
+
+export interface Artist {
+	id: string;
+	firstname: string;
+	surname: string;
+	email: string;
+	phone: string;
+	password: string;
+	location: string;
+	verificationToken: string;
+	profilePic: string;
+	active: boolean;
+	role: string;
+	resetPasswordToken: string;
+	otp: number;
+	otp_expiry: string;
+	birthday: string;
+	address: string;
+	state: string;
+	zipcode: number;
+}
 
 export interface Art {
-	artwork: any;
-	id: number;
-	name: string;
-	price: number;
-	likes: number;
-	address: string;
-	artist: string;
-	img: string;
-	auctionDate: string;
-	time: string;
+	id:string;
+	artName: string;
+	description: string;
+	artistID: string;
+	soldOut: boolean;
+	artClass: string;
+	imageUrl: string;
 	category: string;
+	price: number;
+	artist: Artist;
+	createdAt: string;
 }
 
 export interface IAuction {
-	id: number;
-	artName: string;
+	id: string;
+	artworkId: string;
 	startingPrice: number;
 	currentPrice: number;
+	status: string;
 	startDate: string;
 	endDate: string;
-	bidders: string[];
 	artwork: Art;
-	status: string;
 }
 
 type Props = {
@@ -38,7 +57,7 @@ type Props = {
 };
 
 type CardProps = {
-	data: Art[];
+	data: Art;
 	viewDetail?: () => void;
 	whichBid?: string;
 	textColor?: string;
@@ -46,16 +65,18 @@ type CardProps = {
 	addToCart?: () => void;
 	showCart?: boolean;
 	onClick?: () => void;
-	icon: string;
+	icon?: string;
 };
 
 type AProps = {
-	data: IAuction[];
+	data: IAuction;
 	viewDetail?: () => void;
 	whichBid?: string;
 	textColor?: string;
 	time?: string;
 	addToCart?: () => void;
+	icon?:string;
+	onClick?: () => void;
 };
 
 export const Card = ({ image, title, onClick }: Props) => {
@@ -75,7 +96,7 @@ export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: Ca
 		font-family: "Montserrat";
 		font-size: 24px;
 		font-weight: 500;
-		color: ${(props) => textColor || "#101828"};
+		color: ${ textColor ? textColor : "#101828"};
 
 		@media (max-width: 768px) {
 			font-size: 18px;
@@ -124,14 +145,14 @@ export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: Ca
 };
 
 export const UpcomingAuctionCard = ({ data, onClick, whichBid, textColor, icon, time }: CardProps) => {
-	const { artName, price, imageUrl, artist, likes } = data;
+	const { artName, price, imageUrl, artist, } = data;
 	const { address, firstname } = artist;
 
 	const Price = styled.span`
 		font-family: "Montserrat";
 		font-size: 24px;
 		font-weight: 500;
-		color: ${(props) => textColor || "#101828"};
+		color: ${ textColor ? textColor : "#101828"};
 
 		@media (max-width: 768px) {
 			font-size: 18px;
@@ -168,17 +189,15 @@ export const UpcomingAuctionCard = ({ data, onClick, whichBid, textColor, icon, 
 			</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>{likes}</span>
+				<span>10</span>
 			</LikeDiv>
 		</ArtCardContainer>
 	);
 };
 
 export const AuctionCard = ({ data }: AProps) => {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	// @ts-expect-error: Don't know why it was raising error
 	const { startingPrice, artwork, status } = data;
-	const { artName, imageUrl, artist, likes } = artwork;
+	const { artName, imageUrl, artist } = artwork;
 	console.log(artist);
 	const { address, firstname } = artist;
 
@@ -224,18 +243,15 @@ export const AuctionCard = ({ data }: AProps) => {
 			</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>{likes}</span>
+				<span>10</span>
 			</LikeDiv>
 		</ArtCardContainer>
 	);
 };
 
-// @ts-expect-error: Don't know why it was raising error
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time }: AProps) => {
-	// @ts-expect-error: Don't know why it was raising error
+export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon }: AProps) => {
 	const { currentPrice, startDate, endDate, artwork } = data;
-	const { imageUrl, artist, likes } = artwork;
+	const { imageUrl, artist } = artwork;
 	const { address, firstname, surname } = artist;
 
 	const timeLeft = dateDiff(startDate, endDate);
@@ -244,9 +260,7 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 		font-family: "Montserrat";
 		font-size: 24px;
 		font-weight: 500;
-		// @ts-expect-error: Don't know why it was raising error
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		color: ${(props) => textColor || "#101828"};
+		color: ${textColor ? textColor : "#101828"};
 
 		@media (max-width: 768px) {
 			font-size: 18px;
@@ -284,14 +298,13 @@ export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon, time
 			</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>{likes}</span>
+				<span>10</span>
 			</LikeDiv>
 		</ArtCardContainer>
 	);
 };
 
 export const CartCard = ({ data, textColor, onClick }: CardProps) => {
-	// @ts-expect-error: Don't know why it was raising error
 	const { artName, price, imageUrl, artist } = data;
 	const { address, firstname, surname } = artist;
 	const Price = styled.span`
@@ -299,7 +312,7 @@ export const CartCard = ({ data, textColor, onClick }: CardProps) => {
 		font-size: 24px;
 		font-weight: 500;
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		color: ${(props) => textColor || "#101828"};
+		color: ${textColor ? textColor : "#101828"};
 
 		@media (max-width: 768px) {
 			font-size: 18px;

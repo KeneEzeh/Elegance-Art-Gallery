@@ -10,7 +10,6 @@ const Nav = () => {
   const localName = localStorage.getItem("username");
   const pic = localStorage.getItem("profilePic");
   console.log(localName);
-  // @ts-expect-error; I used it so Ican compile and deploy the app 
   const { showDrawer, showDrawerHandle } = useUserContext();
   console.log(showDrawer);
 
@@ -58,41 +57,41 @@ const Nav = () => {
 
 export default Nav;
 
-export const Buyer = styled.div`
-  width: 100%;
-  height: 48px;
-  gap: 10px;
-  margin-top: 9px;
-  display: flex;
+// export const Buyer = styled.div`
+//   width: 100%;
+//   height: 48px;
+//   gap: 10px;
+//   margin-top: 9px;
+//   display: flex;
   
-  .buyerImg {
-    width: 25%;
-    height: 100%;
-    border-radius: 50%;
-    position: relative;
-    overflow: hidden;
-  }
+//   .buyerImg {
+//     width: 25%;
+//     height: 100%;
+//     border-radius: 50%;
+//     position: relative;
+//     overflow: hidden;
+//   }
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-  }
+//   img {
+//     width: 100%;
+//     height: 100%;
+//     object-fit: cover;
+//     object-position: center;
+//     display: block;
+//   }
 
-  span {
-    font-size: 16px;
-    font-family: "Montserrat", sans-serif;
-    line-height: 19.5px;
-    font-weight: 500;
-  }
+//   span {
+//     font-size: 16px;
+//     font-family: "Montserrat", sans-serif;
+//     line-height: 19.5px;
+//     font-weight: 500;
+//   }
 
-  p {
-    font-size: 14px;
-    font-family: "Montserrat", sans-serif;
-  }
-`;
+//   p {
+//     font-size: 14px;
+//     font-family: "Montserrat", sans-serif;
+//   }
+// `;
 
 const Navbar = styled.div`
   display: flex;

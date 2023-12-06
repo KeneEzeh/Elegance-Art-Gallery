@@ -1,29 +1,35 @@
 import React, { useContext, useEffect, useState } from "react";
 import styled from "styled-components";
 import { loveIcon, marisPic, arrowLeft } from "../../assets/dashboard";
-import artist1 from "../../assets/dashboard/pics/artist1.png";
 import { numberWithCommas } from "./utils";
 import { Link, useParams } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
 import BidForm from "./BidForm";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
 import axios from "../../Service/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { UserActions } from "../../store/user";
 
+export interface User {
+  loading: boolean;
+  payStatus:boolean;
+  bids:[];
+}
+
+export interface State {
+  user:User;
+}
 
 const Bid = () => {
   const dispatch = useDispatch();
   const { productId } = useParams();
-  const [bids, setBids] = useState([]) as any
-  const bidUser = useSelector((state) => state.user.bids);
-  const loader = useSelector((state) => state.user.loading);
-  const [load, setLoad] = useState(loader)
+  const [bids, setBids] = useState([])
+  const bidUser = useSelector((state: State) => state.user.bids);
+  const loader = useSelector((state: State) => state.user.loading);
   console.log(bidUser)
   // console.log("bid live", liveArtwork);
   // console.log("bid id", productId);
-  const [artId, setArtId] = useState("")
   const { liveArtwork } = useContext(ProductContext);
 
   const data = liveArtwork.find((p) => p.id === productId);
@@ -43,7 +49,6 @@ const Bid = () => {
   useEffect(()=>{
     
     // runner()
-    setArtId(data?.artworkId)
     console.log(data?.artworkId)
     console.log(productId)
     const response = axios
@@ -56,10 +61,10 @@ const Bid = () => {
         })
         console.log(response)
 
-  },[data?.artworkId, loader])
+  },[data?.artworkId, loader, data.artwork.bid,dispatch,productId])
 
-  const options: any = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-  const options2: any = { hour: '2-digit', minute: '2-digit' };
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  const options2: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
   const time = bids.map((bid)=> new Date(bid.createdAt).toLocaleString('en-GB', options2))
   const today = new Date();
 
@@ -69,7 +74,11 @@ const Bid = () => {
 
   const formattedDate = `${day}/${month}/${year}`;
 
-  const sortedBids = bids.sort((a, b) => new Date(b.bidTime) - new Date(a.bidTime));
+  const sortedBids = bids.sort((a, b) => {
+    const dateA = new Date(a.bidTime).getTime();
+    const dateB = new Date(b.bidTime).getTime();
+    return dateB - dateA;
+  });
   console.log(sortedBids)
 
 
@@ -90,7 +99,7 @@ const Bid = () => {
         <DetailInfo>
           <FlexIcon>
             <img src={loveIcon} alt="Love icon" />
-            <span>{data?.likes || 0}</span>
+            <span>0</span>
           </FlexIcon>
           <h3>{data?.artwork?.artName || ""}</h3>
           <p>{data?.artwork?.description || ""}</p>

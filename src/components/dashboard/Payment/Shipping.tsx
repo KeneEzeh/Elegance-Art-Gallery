@@ -39,11 +39,11 @@ const Shipping = () => {
       };
 
       // Event handler for checkbox change
-      const handleCheckboxChange = (event) => {
+      const handleCheckboxChange = (event:ChangeEvent<HTMLInputElement>) => {
         setIsChecked(event.target.checked);
         
       };
-      // @ts-expect-error; Had to ignore this error
+      
       const { userId } = useUserContext();
        console.log(userId)
       const handleSubmit = (e: FormEvent<HTMLButtonElement>) => {

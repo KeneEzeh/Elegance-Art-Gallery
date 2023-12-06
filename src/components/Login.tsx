@@ -10,7 +10,7 @@ import BeatLoader from "react-spinners/BeatLoader";
 
 import { toast } from "react-toastify";
 
-export const BackgroundDiv = styled.div`
+ const BackgroundDiv = styled.div`
 	background: url(${BackgroundPic});
 	height: 100vh;
 	background-attachment: fixed;
@@ -324,7 +324,7 @@ const Login = () => {
 
 	useEffect(() => {
 		getUser(dispatch);
-	}, []);
+	}, [dispatch]);
 
 	return (
 		<BackgroundDiv>
