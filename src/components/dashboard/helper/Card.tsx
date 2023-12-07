@@ -197,8 +197,9 @@ export const UpcomingAuctionCard = ({ data, onClick, whichBid, textColor, icon, 
 
 export const AuctionCard = ({ data }: AProps) => {
 	const { startingPrice, artwork, status } = data;
+	console.log(startingPrice);
 	const { artName, imageUrl, artist } = artwork;
-	console.log(artist);
+	
 	const { address, firstname } = artist;
 
 	const Price = styled.span`

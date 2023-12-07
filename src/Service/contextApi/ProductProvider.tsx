@@ -68,7 +68,7 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 		try {
 			const response = await axios.get("/art/artist-artworks");
 			const data = await response.data.data;
-			console.log("artworks by artist", data);
+			// console.log("artworks by artist", data);
 			setArtworksByArtist(data);
 			setLoading(false);
 		} catch (error) {
