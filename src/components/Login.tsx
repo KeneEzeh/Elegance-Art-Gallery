@@ -342,9 +342,9 @@ const Login = () => {
 						Sign in with Google
 					</a>
 				</Placeholder>
-				<OrText>
+				{/* <OrText>
 					<img src={orIcon} alt="frame 40" />
-				</OrText>
+				</OrText> */}
 				<div className="div2">
 					<label htmlFor="" className="email">
 						Email
