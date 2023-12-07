@@ -337,7 +337,7 @@ const Login = () => {
 					</div>
 				</div>
 				<Placeholder>
-					<a href="http://localhost:5000/google">
+					<a href="https://eag-vkis.onrender.com/google">
 						<Icon src={googleIcon} alt="Google Icon" />
 						Sign in with Google
 					</a>

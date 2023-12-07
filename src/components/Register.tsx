@@ -94,7 +94,7 @@ const Register = () => {
                 </div>
                 <div className="place" >
                     <Placeholder>
-                        <a href="http://localhost:5000/google">
+                        <a href="https://eag-vkis.onrender.com/google">
                             <Icon src={googleIcon} alt="Google Icon" />
                             Sign up with Google
                         </a>
@@ -102,9 +102,9 @@ const Register = () => {
                 </div>
                 <>
 
-                    <OrText>
+                    {/* <OrText>
                         <img src='src/components/images/Frame 40.png' alt="frame 40" />
-                    </OrText>
+                    </OrText> */}
 
                 </>
 
