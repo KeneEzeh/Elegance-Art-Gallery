@@ -5,7 +5,7 @@ import BackgroundPic from "../assets/backgroundPic.svg";
 import googleIcon from "../components/images/goggle.svg";
 import orIcon from "../components/images/Frame 40.png"
 import { loginUser, getUser } from "../api/user";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import BeatLoader from "react-spinners/BeatLoader";
 
@@ -383,7 +383,7 @@ const Login = () => {
 						</span>
 					</div>
 					<p>
-						<ForgotPasswordLink href="/forgot-password">Forgot password</ForgotPasswordLink>
+						<Link to={"/forgot-password"}>Forgot password</Link>
 					</p>
 					<br />
 					<button className="send-btn send-txt" onClick={onSubmit}>
@@ -399,7 +399,7 @@ const Login = () => {
 					</button>
 					<br />
 					<StyledParagraph>
-						Don’t have an account ? <SignInLink href="/register">Sign up here</SignInLink>
+						Don’t have an account ? <Link to={"/register"}>Sign up here</Link>
 					</StyledParagraph>
 				</div>
 			</MotherDiv>

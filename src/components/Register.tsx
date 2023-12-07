@@ -5,7 +5,7 @@ import googleIcon from "../components/images/goggle.svg"
 import React, { useState, ChangeEvent, FormEvent } from 'react';
 import { toast } from "react-toastify"
 import axios from "../Service/axios";
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
 // import Joi, { Schema, ValidationResult } from 'joi';
 
@@ -236,7 +236,7 @@ const Register = () => {
                             {!loading? "Sign Up": ""}
                         </button>
                         <br />
-                        <StyledParagraph>Already have an account? <SignInLink href="/login">Login here</SignInLink></StyledParagraph>
+                        <StyledParagraph>Already have an account? <Link to={"/login"}>Login here</Link></StyledParagraph>
                     </div>
                 </form>
 
