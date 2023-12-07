@@ -3,6 +3,7 @@ import { BsEyeSlash, BsEye } from "react-icons/bs";
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import BackgroundPic from "../assets/backgroundPic.svg";
 import googleIcon from "../components/images/goggle.svg";
+import orIcon from "../components/images/Frame 40.png"
 import { loginUser, getUser } from "../api/user";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -342,7 +343,7 @@ const Login = () => {
 					</a>
 				</Placeholder>
 				<OrText>
-					<img src="src/components/images/Frame 40.png" alt="frame 40" />
+					<img src={orIcon} alt="frame 40" />
 				</OrText>
 				<div className="div2">
 					<label htmlFor="" className="email">
