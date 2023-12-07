@@ -64,7 +64,7 @@ const Shipping = () => {
                     toast.error(res.data.error)
                     console.log(res.data.error)
                 }
-                if(res.statusText == "OK" ){
+                if(res.status == 200 ){
                     toast.success(res.data.message);
                     localStorage.setItem('user', res.data.user)
                     console.log(res)
