@@ -35,7 +35,7 @@ const [ code ,  setCode ] = useState("");
           .post(`/users/verify`, { code: code })
           .then((res) => {
             
-            if (res.statusText == 'OK') {
+            if (res.status == 200) {
 
               toast.success(res.data.message)
               console.log("User Verified Successfully");
@@ -43,6 +43,8 @@ const [ code ,  setCode ] = useState("");
               navigate("/login");
             } else if (res.status == 404) {
               console.log("User Already Verified Successfully");
+              toast.success(res.data.message)
+              navigate("/login");
             }
           });
       } catch (err) {

@@ -2,7 +2,7 @@ import styled from "styled-components";
 import "../../src/index.css";
 import React, { FormEvent, useState } from 'react';
 import BackgroundPic from "../assets/backgroundPic.svg";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from '../Service/axios';
 import { toast } from 'react-toastify';
 
@@ -83,9 +83,9 @@ const ResendOtp: React.FC = () => {
 
           <h6 className="go-back">
             Go back to{" "}
-            <a className="sign" href="/login"  >
+            <Link className="sign" to={"/login"}  >
               Sign in
-            </a>
+            </Link>
           </h6>
         </div>
       </MotherDiv>
