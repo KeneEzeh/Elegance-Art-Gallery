@@ -126,7 +126,7 @@ interface Config {
 						toast.error(res.data.error);
 						console.log(res.data.error);
 					}
-					if (res.statusText == "OK") {
+					if (res.status == 200) {
 						const newCart = carts.filter((p) => p.id !== cartId);
 						localStorage.setItem("carts", JSON.stringify(newCart));
 						toast.success(res.data.message);

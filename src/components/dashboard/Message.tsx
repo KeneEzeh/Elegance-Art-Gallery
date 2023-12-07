@@ -22,7 +22,7 @@ const MessageNotificationCard = () => {
   const fetchNotifications = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/users/get-notifications"
+        "https://eag-vkis.onrender.com/users/get-notifications"
       );
       setNotifications(response.data.notifications);
     } catch (error) {

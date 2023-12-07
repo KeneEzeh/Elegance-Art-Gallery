@@ -34,7 +34,7 @@ const UploadArtwork = () => {
 		category: "",
 		artClass: "",
 		description: "",
-		imageUrl: "http://localhost:5000/users/image",
+		imageUrl: "https://eag-vkis.onrender.com/users/image",
 	});
 	const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
