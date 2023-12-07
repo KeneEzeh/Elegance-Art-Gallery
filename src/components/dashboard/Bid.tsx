@@ -61,7 +61,7 @@ const Bid = () => {
         })
         console.log(response)
 
-  },[data?.artworkId, loader, data.artwork.bid,dispatch,productId])
+  },[data?.artworkId, loader, data?.artwork.bid,dispatch,productId])
 
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
   const options2: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
@@ -124,7 +124,7 @@ const Bid = () => {
               {bids && bids.map((item,index) => (
 
               <EachBid key={item.id}>
-                <ProfileAvatar src={item.user.profilePic || marisPic} alt="Profile" />
+                <ProfileAvatar src={item.user?.profilePic || marisPic} alt="Profile" />
                 <div
                   style={{ display: "flex", alignItems: "end", gap: "20px", width:"100%", padding:"5px" }}
                 >
@@ -132,7 +132,7 @@ const Bid = () => {
                     Total <br /> by
                   </span>
                   <span>
-                    N{numberWithCommas(item.price)} <br /> {item.user.firstname +" "+ item.user.surname}
+                    N{numberWithCommas(item.price)} <br /> {item.user?.firstname +" "+ item.user?.surname}
                   </span>
                   <span style={{ color: "#888888" }}>
                     { formattedDate == new Date(item.bidTime).toLocaleDateString("en-GB") ? time[index] : new Date(item.bidTime).toLocaleDateString("en-GB",options)}</span>
