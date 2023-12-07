@@ -52,7 +52,7 @@ const Bid = () => {
     console.log(data?.artworkId)
     console.log(productId)
     const response = axios
-        .get(`http://localhost:5000/artwork/list-bids/${data?.artworkId}`)
+        .get(`https://eag-vkis.onrender.com/artwork/list-bids/${data?.artworkId}`)
         .then((res)=>{
           console.log("response data", res.data);
           dispatch(UserActions.getBids(res.data))

@@ -54,7 +54,7 @@ const BidForm = ({
       // Use the updated bidPrice in the API call
       axios
         .post(
-          `http://localhost:5000/artwork/create-bids/${auctionId}`,
+          `https://eag-vkis.onrender.com/artwork/create-bids/${auctionId}`,
           { price: bidPrice },
           config
         )
