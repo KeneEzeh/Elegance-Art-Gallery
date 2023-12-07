@@ -61,7 +61,7 @@ const Bid = () => {
         })
         console.log(response)
 
-  },[data?.artworkId, loader, data?.artwork.bid,dispatch,productId])
+  },[data?.artworkId, loader])
 
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
   const options2: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
