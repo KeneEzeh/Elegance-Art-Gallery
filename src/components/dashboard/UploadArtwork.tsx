@@ -34,7 +34,7 @@ const UploadArtwork = () => {
 		category: "",
 		artClass: "",
 		description: "",
-		imageUrl: "https://eag-vkis.onrender.com/users/image",
+		imageUrl: "http://localhost:5000/users/image",
 	});
 	const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -108,8 +108,9 @@ const UploadArtwork = () => {
 					console.log("imageUrl", imageUrl);
 
 					// Update the imageUrl in the form data
+					
 					data.imageUrl = imageUrl;
-
+					console.log(data)
 					const res = await axios.post(`/art/create-Art`, data);
 					console.log("artwork Res", res);
 					if (res.status == 201) {
