@@ -6,7 +6,7 @@ import { AppDispatch } from "../store";
 import { AddressData } from "../components/dashboard/Payment/Shipping";
 import { Data } from "../components/dashboard/CartDetails"
 
-export const base_url = "http://localhost:5000";
+export const base_url = "https://eag-vkis.onrender.com";
 //  interface Pay {
 // 	reference:string;
 // 	userEmail:string;
