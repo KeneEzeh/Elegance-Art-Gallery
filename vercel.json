@@ -1,7 +1,7 @@
 {
-    "rewrites": [
-      { "source": "/old-page", "destination": "/new-page" },
-      { "source": "/blog/:splat", "destination": "/posts/:splat" }
-    ]
-  }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+
   
