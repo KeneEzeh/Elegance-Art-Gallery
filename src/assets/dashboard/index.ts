@@ -5,7 +5,7 @@ import notification from "./notification.svg";
 import messageIcon from "./messageIcon.svg";
 import wishlistIcon from "./wishlistIcon.svg";
 import orderIcon from "./orderIcon.svg";
-import marisPic from "./marisPic.png";
+import marisPic from "./dp.png";
 import loveIcon from "./loveIcon.svg";
 import timeIcon from "./timeIcon.svg";
 import arrowLeft from "./arrowLeft.svg";
@@ -18,6 +18,7 @@ import logout from "./logout.svg";
 import setting from "./setting.svg";
 import showroom from "./showroom.svg";
 import fileupload from "./fileupload.svg";
+import analyticIcon from "./analytical.svg"
 import dp from "./dp.png"
 
 export {
@@ -42,4 +43,5 @@ export {
 	showroom,
 	fileupload,
 	dp,
+	analyticIcon
 };

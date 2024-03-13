@@ -1,4 +1,4 @@
-import { dashboardIcon, autionIcon, messageIcon, wishlistIcon, orderIcon, setting, logout, showroom } from "../../assets/dashboard";
+import { dashboardIcon, autionIcon, messageIcon, wishlistIcon, orderIcon, analyticIcon, setting, logout, showroom } from "../../assets/dashboard";
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { useUserContext } from "../../Service/contextApi/UserProvider";
@@ -16,6 +16,7 @@ const sidebarNav: Name[] = [
 	{ name: "Showroom", link: "/dashboard/showroom", icon: showroom },
 	{ name: "Orders", link: "/dashboard/order", icon: orderIcon },
 	{ name: "Message", link: "/dashboard/message", icon: messageIcon },
+	{ name: "Analytics", link: "/dashboard/analytics", icon: analyticIcon },
 ];
 const sidebarNavO: Name[] = [
 	{ name: "Settings", link: "/dashboard/setting", icon: setting },

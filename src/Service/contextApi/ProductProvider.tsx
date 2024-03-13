@@ -16,6 +16,14 @@ interface IProduct {
 	createdAt: string;
 	bid:[];
 }
+interface Bids {
+	id: string;
+	artworkID: string;
+	bidderID: string;
+	bidTime: string;
+	price: number;
+}
+
 
 export interface IAuction {
 	id: string;
@@ -32,7 +40,10 @@ interface ProductContextProps {
 	products: IProduct[];
 	liveArtwork: IAuction[];
 	allAuctions: IAuction[];
+	endedArtwork: IAuction[];
 	artworksByArtist: IProduct[];
+	artsOnSale: IProduct[];
+	artsOnAuction: IProduct[];
 	bidPrice: number;
 	setBidPrice: (bidPrice: number) => void;
 	loading: boolean;
@@ -42,6 +53,10 @@ interface ProductContextProps {
 	fetchArtworks:() => void;
 	fetchLiveArtworks: () => void;
 	fetchUpcomingArtworks:() => void;
+	fetchEndedArtworks: () => void;
+	fetchArtsOnAuction: () => void;
+	fetchArtsOnSale: () => void;
+
 	loadAuction:boolean;
 }
 
@@ -56,12 +71,16 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	const [products, setProducts] = useState<IProduct[]>([]);
 	const [liveArtwork, setLiveArtwork] = useState<IAuction[]>([]);
 	const [upcomingArtwork, setUpcomingArtwork] = useState<IAuction[]>([]);
+	const [endedArtwork, setEndedArtwork] = useState<IAuction[]>([]);
 	const [allAuctions, setAllAuctions] = useState<IAuction[]>([]);
 	const [artworksByArtist, setArtworksByArtist] = useState<IProduct[]>([]);
 	const [artists, setArtists] = useState([]);
 	const [loading, setLoading] = useState<boolean>(false);
 	const [loadAuction, setloadAuction] = useState<boolean>(false);
+	const [artsOnSale, setArtsOnSale] = useState<IProduct[]>([]);
+	const [artsOnAuction, setArtsOnAuction] = useState<IProduct[]>([]);
 	const [bidPrice, setBidPrice] = useState(1000);
+	const [allBids, setAllBids] = useState<IProduct[]>([]);
 
 	const fetchAllArtworksByArtist = async () => {
 		setLoading(true);
@@ -89,6 +108,34 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 			
 		}
 	};
+
+	const fetchArtsOnSale = async () => {
+		try {
+			const response = await axios.get("/art/sales");
+			const data = await response.data.data;
+			console.log("All Sale Products", data);
+			setArtsOnSale(data);
+			
+		} catch (error) {
+			console.error("Error fetching products:", error);
+			
+		}
+	};
+
+	const fetchArtsOnAuction = async () => {
+		try {
+			const response = await axios.get("/art/auction");
+			const data = await response.data.data;
+			console.log("All Auction Products", data);
+			setArtsOnAuction(data);
+			
+		} catch (error) {
+			console.error("Error fetching products:", error);
+			
+		}
+	};
+
+	
 
 	const fetchAllAuctions = async () => {
 		console.log("reloaded")
@@ -132,6 +179,17 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 		}
 	};
 
+	const fetchEndedArtworks = async () => {
+		try {
+			const response = await axios.get("/artwork/ended-auctions");
+			const data = await response.data.data;
+			console.log("ended Auction", data);
+			setEndedArtwork(data);
+		} catch (error) {
+			console.error("Error fetching Upcoming Auctions:", error);
+		}
+	};
+
 	useEffect(() => {
 
 		const fetchAllArtist = async () => {
@@ -150,12 +208,19 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 		fetchAllAuctions();
 		fetchAllArtist();
 		fetchUpcomingArtworks();
+		fetchEndedArtworks();
+		fetchArtsOnAuction();
+		fetchArtsOnSale();
 		// fetchAllArtworksByArtist();
 	}, []);
 
 	return (
 		<ProductContext.Provider
-			value={{ products, liveArtwork, allAuctions, artworksByArtist, bidPrice, setBidPrice, loading, fetchAllArtworksByArtist, artists, upcomingArtwork, fetchArtworks, fetchLiveArtworks,fetchUpcomingArtworks,loadAuction }}>
+			value={{ 
+				products, liveArtwork, allAuctions, artworksByArtist, bidPrice, setBidPrice, 
+				loading, fetchAllArtworksByArtist, artists, upcomingArtwork, fetchArtworks, 
+				fetchLiveArtworks,fetchUpcomingArtworks,fetchEndedArtworks, endedArtwork, loadAuction,
+				artsOnSale, artsOnAuction, fetchArtsOnAuction, fetchArtsOnSale}}>
 			{children}
 		</ProductContext.Provider>
 	);

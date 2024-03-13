@@ -1,19 +1,22 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useUserContext } from "../../Service/contextApi/UserProvider";
 import { notification, logo, dp } from "../../assets/dashboard";
 import { FaTimes, FaBars } from "react-icons/fa";
 import SearchInput from "./helper/Search";
 import NotificationModal from "./NotificatinModal";
+import axios from "../../Service/axios";
 
 const Nav = () => {
   const localName = localStorage.getItem("username");
+  
   const pic = localStorage.getItem("profilePic");
   console.log(localName);
   const { showDrawer, showDrawerHandle } = useUserContext();
   console.log(showDrawer);
 
   const [modal, setModal] = useState(false);
+  
 
   const toggleModal = () => {
     setModal(!modal);
@@ -24,7 +27,7 @@ const Nav = () => {
     setModal(false);
   };
 
-
+  
   // Add an event listener to detect clicks outside the modal
 
   return (

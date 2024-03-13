@@ -163,6 +163,7 @@ const FormContainer = styled.form`
     gap: 8px;
     background-color: rgba(0, 0, 205, 1);
     cursor: pointer;
+    border: none;
 
     @media screen and (max-width: 600px) {
       width: 100%;

@@ -33,7 +33,7 @@ const Main = () => {
 
 	useEffect(() => {
 		fetchArtworks();
-	},[fetchArtworks])
+	},[])
 
 	const getArts = (name: string) => {
 		navigate(`/dashboard/artList/${name}`);

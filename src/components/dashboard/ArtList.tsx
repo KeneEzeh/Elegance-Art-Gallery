@@ -12,7 +12,7 @@ const ArtList = () => {
 	const { name } = useParams();
 	const [carts, setCarts] = useState<Art[]>(localStorage.getItem("carts") ? JSON.parse(localStorage.getItem("carts")!) : []);
 	const navigate = useNavigate();
-
+	
 	console.log("Artlist", allAuctions);
 	const allproducts = products.filter((p) => p.category === name);
 	const auctionBycategory = allAuctions.filter((p) => p.artwork?.category === name);
@@ -26,6 +26,7 @@ const ArtList = () => {
 	}
 
 	const artworkOnSale = allproducts.filter((p: Art) => p.artClass === "Sale");
+	console.log("artworkOnSale", artworkOnSale);
 	// const artworkOnAuction = allproducts.filter((p: any) => p.artClass === "Auction");
 
 	const getArtDetails = (artId: string) => {

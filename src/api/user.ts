@@ -6,7 +6,8 @@ import { AppDispatch } from "../store";
 import { AddressData } from "../components/dashboard/Payment/Shipping";
 import { Data } from "../components/dashboard/CartDetails"
 
-export const base_url = "https://eag-vkis.onrender.com";
+// export const base_url = "http://16.170.236.22:5000";
+export const base_url = "http://localhost:5000";
 //  interface Pay {
 // 	reference:string;
 // 	userEmail:string;
@@ -24,6 +25,7 @@ export const loginUser = async (formData: LoginDataType, dispatch: AppDispatch) 
 
 		const response = await axios.post(`${base_url}/users/login`, formData);
 		localStorage.setItem("token", response.data.token);
+		console.log("Token", response.data.token);
 		localStorage.setItem("username", response.data.user.firstname);
 		localStorage.setItem("userId", response.data.user.id);
 		localStorage.setItem("address", response.data.user.address);
@@ -120,5 +122,18 @@ export const getBids = async (productid, dispatch: AppDispatch) => {
 		dispatch(UserActions.getBids(data));
 	} catch (error) {
 		console.log(error);
+	}
+};
+
+export const fetchAllBids = async () => {
+	try {
+		const response = await axios.get(`/art/all-bids`);
+		const data = response.data.data;
+		console.log("All Products", data);
+		
+		return  data;
+	} catch (error) {
+		console.error("Error fetching products:", error);
+		
 	}
 };

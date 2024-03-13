@@ -130,9 +130,9 @@ const PersonalDetails = () => {
   return (
     <Details>
       <form onSubmit={handleSubmit}>
+            <h2>Edit your Profile</h2>
         <div className="cards">
           <Pd>
-            <h2>Edit your Profile</h2>
             <Form>
               <div className="div2">
                 <div className="sur">
@@ -240,21 +240,21 @@ const PersonalDetails = () => {
           </Pd>
           <Cardcontain>
             <img
-              src={!picture ? avatar : picture}
+              src={picture == "null" ? avatar : picture}
               alt="avatar"
               sizes="20"
               style={{ width: "250px", height: "200px", alignSelf: "center" }}
             />
-            <button id="ava">
+            <ImageButton id="ava">
               <Input1
                 type="file"
                 placeholder="Change Avater"
                 onChange={fileUpload}
               />
-            </button>
-            <a href="" id="del">
+            </ImageButton>
+            {/* <a href="" id="del">
               Delete
-            </a>
+            </a> */}
           </Cardcontain>
         </div>
       </form>
@@ -276,6 +276,10 @@ const Details = styled.div`
   display: flex;
   justify-content: space-evenly;
   margin-right: 60px;
+  @media screen and (max-width: 600px) {
+      width: 100%;
+      flex-direction: column;
+    }
 
   .h2 {
     font-family: "Montserrat Alternates";
@@ -283,6 +287,10 @@ const Details = styled.div`
 
   .cards {
     display: flex;
+    @media screen and (max-width: 600px) {
+      width: 100%;
+      flex-direction: column-reverse;
+    }
   }
 
   .div2 {
@@ -365,6 +373,7 @@ export const Button = styled.button`
   cursor: pointer;
   margin-top: 30px;
   gap: 8px;
+  border: none;
 
   @media screen and (max-width: 600px) {
     width: 100%;
@@ -375,6 +384,10 @@ const Pd = styled.div`
   margin-right: 20px;
   margin-top: 10px;
   width: 500px;
+  @media screen and (max-width: 600px) {
+      width: 100%;
+      margin: auto;
+    }
 `;
 const Form = styled.div`
   margin-bottom: 10px;
@@ -393,7 +406,9 @@ const Cardcontain = styled.div`
   cursor: pointer;
   height: 285px;
   width: 259px;
+  margin: auto;
   margin-top: 30px;
+
 
   input {
     padding-top: 10px;
@@ -437,4 +452,8 @@ const Cardcontain = styled.div`
     color: #060606;
     border-radius: 2px;
   }
+`;
+
+const ImageButton = styled.button`
+  border: none;
 `;

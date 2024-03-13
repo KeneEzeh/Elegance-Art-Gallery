@@ -43,7 +43,7 @@ const Settings = () => {
 	}
 	return (
 		<MotherDiv>
-			<div style={{ display: "flex", justifyContent: "space-between" }}>
+			<MainDiv style={{ display: "flex", justifyContent: "space-between" }}>
 				<div className=" dropbtn">
 					<SettingTitle>Account Settings</SettingTitle>
 					{sidebarNav.map((set, i) => (
@@ -54,7 +54,7 @@ const Settings = () => {
 				<div className="comp">
 					{component}
 				</div>
-			</div>
+			</MainDiv>
 		</MotherDiv>
 	);
 };
@@ -109,4 +109,13 @@ const MotherDiv = styled.div`
 		padding: 1px;
 		gap: 5px;
 	}
+`;
+
+const MainDiv = styled.div`
+	display: flex;
+	justify-content: space-between;
+	@media screen and (max-width: 600px) {
+      width: 100%;
+      flex-direction: column;
+    }
 `;

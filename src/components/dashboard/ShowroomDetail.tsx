@@ -44,9 +44,9 @@ const ShowroomDetail = () => {
 						<span>{formatDate(createdAt)}</span>
 					</FlexIcon>
 					{product ? (
-						<button type="button" onClick={onChange}>
+						<Button  onClick={onChange}>
 							Create Auction
-						</button>
+						</Button>
 					) : null}
 				</DetailInfo>
 				<DetailInfo>
@@ -54,7 +54,7 @@ const ShowroomDetail = () => {
 						<img src={loveIcon} alt="Love icon" />
 						<span>20</span>
 					</FlexIcon>
-					<ProfileAvatar src={!picture ? marisPic : picture} alt="Profile" />
+					<ProfileAvatar src={picture == "null" ? marisPic : picture} alt="Profile" />
 					<h3>{`${firstname} ${surname}`}</h3>
 					<h4>Artist</h4>
 					<p>{description}</p>
@@ -68,10 +68,9 @@ const ShowroomDetail = () => {
 							<td>{category}</td>
 						</tr>
 					</table>
-					<div>
+					{/* <div>
 						<h3>More Art</h3>
-						{/* <div></div> */}
-					</div>
+					</div> */}
 				</DetailInfo>
 			</DetailContainer>
 		</div>
@@ -112,4 +111,10 @@ const DetailInfo = styled.div`
 const TableHeader = styled.th`
 	text-align: left;
 	padding: 5px 0;
+`;
+
+const Button = styled.button`
+	border: none;
+	height: 52px;
+	font-size: larger;
 `;

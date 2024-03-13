@@ -167,6 +167,11 @@ const Security = styled.div`
   display: flex;
   justify-content: space-evenly;
   /* margin-right: 400px; */
+  @media screen and (max-width: 600px) {
+      width: 100%;
+      margin: auto;
+      flex-direction: column;
+    }
 
   button{
     background-color: inherit;
@@ -205,6 +210,10 @@ const Security = styled.div`
   input {
     width: 400px;
     height: 40px;
+    @media screen and (max-width: 600px) {
+      width: 100%;
+      flex-direction: column;
+    }
   }
 
   label {

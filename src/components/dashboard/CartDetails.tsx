@@ -118,8 +118,8 @@ interface Config {
 		const onSuccess = (ref: Reference) => {
 			const reference = ref
 			// Implementation for whatever you want to do with reference and after success call.
+			console.log("onSuccess...");
 			const data: Data = { ...reference, userEmail, price, userId, artworkId: id, artwork:"" };
-			console.log(data);
 			try {
 				paystackVerify(data, dispatch).then((res) => {
 					if (res.data.error) {
@@ -176,7 +176,7 @@ interface Config {
 						<span>{formatDate(createdAt)}</span>
 					</FlexIcon>
 					<h2><TbCurrencyNaira />{numberWithCommas(price)}</h2>
-					<button onClick={() => artWork(id)} style={{cursor:"pointer"}}>Buy</button>
+					<button onClick={() => artWork(id)} style={{cursor:"pointer",fontSize:"22px"}}>Buy</button>
 				</DetailInfo>
 
 				<DetailInfo>

@@ -113,7 +113,7 @@ const OrderDetail = () => {
             </Img>
           </div>
           <Spanned>
-            <h2>Spirit of Nigeria</h2>
+            <h2>{art?.artName}</h2>
             <div>
               <h4>Item Price:</h4>
               <p>{order?.price - 3000}</p>

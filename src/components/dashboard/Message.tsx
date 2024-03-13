@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import axios from "../../Service/axios";
 import { marisPic } from "../../assets/dashboard";
 import styled from "styled-components";
 import Square from "../../assets/square.png";
@@ -22,7 +22,7 @@ const MessageNotificationCard = () => {
   const fetchNotifications = async () => {
     try {
       const response = await axios.get(
-        "https://eag-vkis.onrender.com/users/get-notifications"
+        "/users/get-notifications"
       );
       setNotifications(response.data.notifications);
     } catch (error) {

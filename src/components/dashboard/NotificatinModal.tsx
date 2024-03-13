@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import Pic from "../../assets/profile pic.jpeg";
 import avata from "../../assets/avatar.png";
+import axios from "../../Service/axios";
 
 interface Props {
   onClose: () => void;
@@ -64,22 +65,47 @@ const details = [
     time: "00:49",
     imageUrl: Pic,
   },
-  {
-    id: 8,
-    name: "Investor Paully",
-    message: "published a new art titled Father and Son",
-    artName: "Father and Son",
-    time: "00:49",
-    imageUrl: Pic,
-  },
 ];
+const dummy = {
+  id: 8,
+  name: "Investor Paully",
+  message: "published a new art titled Father and Son",
+  artName: "Father and Son",
+  time: "00:49",
+  imageUrl: Pic,
+};
 const NotificationModal = ({ onClose }: Props) => {
+
+  const role = localStorage.getItem("role");
   const [modal, setModal] = useState(false);
+  const [notify, setNotify] = useState([]);
 
   const toggleModal = () => {
     setModal(!modal);
     document.body.classList.toggle("active-modal");
   };
+
+  useEffect(() => {
+    try {
+      axios.get(`/notify/notify-user/${role}`).then((res) => {
+        console.log(res.data.notifications);
+        setNotify(res.data.notifications);
+      })
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
+
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  const options2: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+  const time = notify.map((bid)=> new Date(bid.createdAt).toLocaleString('en-GB', options2))
+  const today = new Date();
+
+  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+  const year = today.getFullYear();
+
+  const formattedDate = `${day}/${month}/${year}`;
 
   return (
     <>
@@ -90,18 +116,19 @@ const NotificationModal = ({ onClose }: Props) => {
           <p className="notify">Notification</p>
           <input type="search" placeholder="search"></input>
 
-          {details.map((detail) => (
-            <Buyer className="Info" key={detail.id}>
-              <div className="buyerImg">
-                <img src={detail.imageUrl} alt="" />
-              </div>
+          {notify.map((notice,i) => (
+            <Buyer className="Info" key={i}>
+              {/* <div className="buyerImg">
+                <img src={dummy.imageUrl} alt="" />
+              </div> */}
               <div className="details">
                 <p>
-                  {detail.name} published a new art titled {detail.artName}
+                  {/* {detail.name} published a new art titled {detail.artName} */}
+                  {notice.message}
                 </p>
               </div>
-              <div className="date">
-                <p>{detail.time}</p>
+              <div className="date" style={{fontWeight:"bold"}}>
+                <p>{ formattedDate == new Date(notice.createdAt).toLocaleDateString("en-GB") ? time[i] : new Date(notice.createdAt).toLocaleDateString("en-GB",options)}</p>
               </div>
             </Buyer>
           ))}
@@ -116,29 +143,29 @@ const Modal = styled.div`
   width: 370px;
   height: 380px;
   padding: 15px;
-  margin-top: 470px;
-  margin-left: 1200px;
+  margin-top: 50px;
+  margin-left: 1050px;
   /* margin: 9px 50px; */
   border-radius: 10px;
   background-color: #fff;
   position: absolute;
   overflow-y: auto; /* Enable vertical scrolling */
   max-height: 80vh;
-  z-index: 10;
+  z-index: 100;
 
   @media screen and (max-width: 640px) {
     /* width: 100%; */
     width: 85%;
     height: 348px;
     padding: 15px;
-    margin-top: 462px;
-    margin-left: 17px;
+    margin-top: 62px;
+    margin-left: 55px;
     border-radius: 14px;
     background-color: #fff;
     position: absolute;
     overflow-y: auto;
     max-height: 72vh;
-    z-index: 10;
+    z-index: 100;
   }
 
   .nofify {
@@ -169,11 +196,15 @@ const Modal = styled.div`
 
  const Buyer = styled.div`
   width: 100%;
-  height: 48px;
+  height: 128px;
   gap: 10px;
   margin-top: 9px;
   display: flex;
   cursor: pointer;
+  /* background-color: #e0e3e5; */
+  @media screen and (max-width: 640px) {
+    height: 150px;
+  }
 
   .buyerImg {
     width: 32%;
@@ -200,8 +231,10 @@ const Modal = styled.div`
 
   p {
     font-size: 14px;
+   
     font-family: "Montserrat", sans-serif;
   }
+
 `;
 
 const Backdrop = styled.div`

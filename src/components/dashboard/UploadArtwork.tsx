@@ -1,4 +1,4 @@
-import React, { useRef, useState, ChangeEvent, FormEvent } from "react";
+import React, { useRef, useState, ChangeEvent, FormEvent, useContext } from "react";
 import styled from "styled-components";
 import { z, ZodError } from "zod";
 import axios from "../../Service/axios";
@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { arrowLeft, fileupload } from "../../assets/dashboard";
 import { toast } from "react-toastify";
 import BeatLoader from "react-spinners/BeatLoader";
+import { ProductContext } from "../../Service/contextApi/ProductProvider";
 
 const categories = ["Nature", "Portrait", "Landscape", "Ancient", "Modern", "Oil on Canvas", "Pen and Ink", "Digital Paint"];
 
@@ -28,6 +29,7 @@ const UploadArtwork = () => {
 	const [image, setImage] = useState<string | null>(null);
 	const [myFile, setMyFile] = useState<File | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const { fetchArtworks } = useContext(ProductContext);
 	const [data, setData] = useState<ArtworkFormData>({
 		artName: "",
 		price: 0,
@@ -115,7 +117,7 @@ const UploadArtwork = () => {
 					console.log("artwork Res", res);
 					if (res.status == 201) {
 						setLoading(false);
-
+						fetchArtworks();
 						// Clear errors if any
 						setFormErrors({});
 						if (fileInputRef.current) {

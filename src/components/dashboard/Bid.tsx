@@ -10,6 +10,7 @@ import { ProductContext } from "../../Service/contextApi/ProductProvider";
 import axios from "../../Service/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { UserActions } from "../../store/user";
+import { TbCurrencyNaira } from "react-icons/tb";
 
 export interface User {
   loading: boolean;
@@ -52,7 +53,7 @@ const Bid = () => {
     console.log(data?.artworkId)
     console.log(productId)
     const response = axios
-        .get(`https://eag-vkis.onrender.com/artwork/list-bids/${data?.artworkId}`)
+        .get(`/artwork/list-bids/${data?.artworkId}`)
         .then((res)=>{
           console.log("response data", res.data);
           dispatch(UserActions.getBids(res.data))
@@ -132,7 +133,7 @@ const Bid = () => {
                     Total <br /> by
                   </span>
                   <span>
-                    N{numberWithCommas(item.price)} <br /> {item.user?.firstname +" "+ item.user?.surname}
+                  <TbCurrencyNaira/>{numberWithCommas(item.price)} <br /> {item.user?.firstname +" "+ item.user?.surname}
                   </span>
                   <span style={{ color: "#888888" }}>
                     { formattedDate == new Date(item.bidTime).toLocaleDateString("en-GB") ? time[index] : new Date(item.bidTime).toLocaleDateString("en-GB",options)}</span>

@@ -92,22 +92,7 @@ const Register = () => {
                         <p className="welcometext">Create a new account</p>
                     </div>
                 </div>
-                <div className="place" >
-                    <Placeholder>
-                        <a href="https://eag-vkis.onrender.com/google">
-                            <Icon src={googleIcon} alt="Google Icon" />
-                            Sign up with Google
-                        </a>
-                    </Placeholder>
-                </div>
-                <>
-
-                    {/* <OrText>
-                        <img src='src/components/images/Frame 40.png' alt="frame 40" />
-                    </OrText> */}
-
-                </>
-
+                
                 <form>
                     <div className="div2">
 
@@ -235,7 +220,15 @@ const Register = () => {
                             />
                             {!loading? "Sign Up": ""}
                         </button>
-                        <br />
+                        <h3 style={{textAlign:"center",fontWeight:"normal"}}>OR</h3>
+                        <div className="place" >
+                            <Placeholder>
+                                <a href="http://localhost:5000/google">
+                                    <Icon src={googleIcon} alt="Google Icon" />
+                                    Sign up with Google
+                                </a>
+                            </Placeholder>
+                        </div>
                         <StyledParagraph>Already have an account? <Link to={"/login"}>Login here</Link></StyledParagraph>
                     </div>
                 </form>
@@ -368,13 +361,14 @@ const MotherDiv = styled.div`
   }
   
   .place {
+    width: 420px;
   @media screen and ( max-width: 600px){
     width: 100%;
   }}
 
   .div1 {
     top: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
     text-align: center;
     padding: 30px auto;
   }
@@ -464,6 +458,7 @@ line-height: normal;
   letter-spacing: 0px;
   color: rgba(255, 255, 255, 1);
   margin-bottom: 4px;
+  border: none;
 
   @media screen and (max-width: 600px) {
     font-size: 12px; 

@@ -61,6 +61,7 @@ const Orders = () => {
 					setLoading(false);
 					console.log(res.data.list);
 				});
+				console.log("Yeah",token)
 			} else {
 				axios.get(`/users/get-all-user-orders/${token}`).then((res) => {
 					setOrders(res.data.list);
@@ -70,7 +71,7 @@ const Orders = () => {
 			}
 		};
 		fetchOrders();
-	}, [role,token]);
+	}, []);
 
 	const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
     const time = orders.map((order:Order)=> new Date(order.createdAt).toLocaleDateString('en-GB', options))
@@ -79,7 +80,7 @@ const Orders = () => {
 	return (
 		<>
 			<Main>
-				{loading && orders.length === 0 && <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />}
+				{loading && orders.length === 0 && <img src={loadingA} alt="loading" style={{ margin: "100px auto", display: "block" }} />}
 				{!loading && orders.length === 0 && <p style={{ margin: "20px 0", textAlign: "center" }}>No record found</p>}
 				{orders &&
 					orders.map((order, index) => (

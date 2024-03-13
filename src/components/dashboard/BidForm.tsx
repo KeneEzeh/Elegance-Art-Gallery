@@ -3,13 +3,14 @@ import { marisPic } from "../../assets/dashboard";
 import styled from "styled-components";
 import { numberWithCommas } from "./utils";
 import { ProductContext } from "../../Service/contextApi/ProductProvider";
-import axios from "axios";
+import axios from "../../Service/axios";
 import { toast } from "react-toastify";
 // import { useParams } from "react-router-dom";
 import { UserActions } from "../../store/user";
 import { useDispatch, useSelector } from "react-redux";
 import BeatLoader from "react-spinners/BeatLoader";
 import { State } from "./Bid";
+import { TbCurrencyNaira } from "react-icons/tb";
 
 const BidForm = ({
   price,
@@ -42,8 +43,8 @@ const BidForm = ({
 
   const biddingHandler = async (e) => {
     e.preventDefault();
-    dispatch(UserActions.startLoading())
     console.log("Bidding with bidPrice:", bidPrice);
+    dispatch(UserActions.startLoading())
     const config = {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -54,7 +55,7 @@ const BidForm = ({
       // Use the updated bidPrice in the API call
       axios
         .post(
-          `https://eag-vkis.onrender.com/artwork/create-bids/${auctionId}`,
+          `/artwork/create-bids/${auctionId}`,
           { price: bidPrice },
           config
         )
@@ -84,9 +85,8 @@ const BidForm = ({
         <div>
           <h3>Last Bid</h3>
           <h4>
-            N
             <span style={{ fontSize: "24px", color: "#EB5757" }}>
-              {numberWithCommas(price || 1000)}
+            <TbCurrencyNaira/>{numberWithCommas(price || 1000)}
             </span>{" "}
             <Avatar src={marisPic} alt="Profile" />
           </h4>
@@ -94,9 +94,8 @@ const BidForm = ({
         <div>
           <h3>Next Bid</h3>
           <h4>
-            N{" "}
             <span style={{ fontSize: "24px", color: "#27AE60" }}>
-              {numberWithCommas(bidPrice)}
+            <TbCurrencyNaira/>{numberWithCommas(bidPrice)}
             </span>
           </h4>
         </div>
@@ -107,7 +106,7 @@ const BidForm = ({
           <div>
             <h3>Your Bid</h3>
             <h4>
-              N <span style={{ fontSize: "24px" }}>{numberWithCommas(bidPrice)}</span>
+              <TbCurrencyNaira/><span style={{ fontSize: "24px" }}>{numberWithCommas(bidPrice)}</span>
             </h4>
           </div>
           <CalBtn onClick={addPriceHandler}>+</CalBtn>
@@ -125,9 +124,9 @@ const BidForm = ({
 							aria-label="Loading Spinner"
 							data-testid="loader"
 						/>
-       {!loader ? <span style={{ fontSize: "18px" }}>Take bid </span> : null}
-       <span style={{ fontSize: "12px" }}>N</span>
-        {numberWithCommas(bidPrice)} 
+       {!loader ? <p style={{ fontSize: "18px", color:"white" }}> Bid at <span style={{ fontSize: "18px",marginTop:"50px" }}><TbCurrencyNaira/></span>{numberWithCommas(bidPrice)}</p> : null}
+       
+         
       </BidBtn>
     </BidContainer>
   );

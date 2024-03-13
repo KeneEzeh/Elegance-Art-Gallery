@@ -292,31 +292,6 @@ const Login = () => {
 					navigate("/dashboard/main");
 				}
 			});
-
-			// const response = axios
-			// 	.post("/users/login", formData)
-			// 	.then((res) => {
-			// 		const data = res.data;
-			// 		// console.log(res.data);
-			// 		if (res.statusText == "OK") {
-			// 			toast.success(res.data.message);
-			//             localStorage.setItem("user", res.data.user);
-			// 			localStorage.setItem("username", res.data.user.firstname);
-			// 			console.log("Login Successful");
-			// 			navigate("/dashboard");
-			// 		} else {
-			// 			setLoading(!loading);
-			// 			console.log("Invalid credentials");
-			// 		}
-
-			// 		// setFormData(initialFormData);
-			// 	})
-			// 	.catch((err) => {
-			// 		toast.error(err.response.data.error);
-			// 		err.response.data.error == "Please verify your email" ? navigate("/verify-user") : null;
-			// 		console.log(err.response.data.error);
-			// 	});
-			// setLoading(!loading);
 		} catch (err) {
 			console.log(err);
 			// Handle errors during the login process
@@ -337,7 +312,7 @@ const Login = () => {
 					</div>
 				</div>
 				<Placeholder>
-					<a href="https://eag-vkis.onrender.com/google">
+					<a href="http://localhost:5000/google">
 						<Icon src={googleIcon} alt="Google Icon" />
 						Sign in with Google
 					</a>
@@ -386,7 +361,7 @@ const Login = () => {
 						<Link to={"/forgot-password"}>Forgot password</Link>
 					</p>
 					<br />
-					<button className="send-btn send-txt" onClick={onSubmit}>
+					<Button className="send-btn send-txt" onClick={onSubmit}>
 						<BeatLoader
 							color="white"
 							loading={loader}
@@ -396,7 +371,7 @@ const Login = () => {
 							data-testid="loader"
 						/>
 						{!loader? "Login": ""}
-					</button>
+					</Button>
 					<br />
 					<StyledParagraph>
 						Don’t have an account ? <Link to={"/register"}>Sign up here</Link>
@@ -407,3 +382,7 @@ const Login = () => {
 	);
 };
 export default Login;
+
+const Button = styled.button`
+	border: none;
+`;
