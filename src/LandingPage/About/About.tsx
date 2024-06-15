@@ -1,8 +1,9 @@
 import React from 'react'
 import { AboutUs, Auction, Direct, ArtWork, Text, AllText } from '../../App.styles';
-import { RiAuctionFill } from 'react-icons/ri'
-import { BiSolidShoppingBags } from 'react-icons/bi'
-import { MdDeveloperBoard } from 'react-icons/md'
+import { RiAuctionFill } from 'react-icons/ri';
+import { BiSolidShoppingBags } from 'react-icons/bi';
+import { MdDeveloperBoard } from 'react-icons/md';
+import Button from "../Button";
 
 const About = () => {
   return (
@@ -49,7 +50,8 @@ const About = () => {
               </div>
             </ArtWork>
           </Text>
-          <button>Contact Us</button>
+          <Button title='Contact Us' />
+          {/* <button>Contact Us</button> */}
         </AllText>
       </AboutUs>
     </>

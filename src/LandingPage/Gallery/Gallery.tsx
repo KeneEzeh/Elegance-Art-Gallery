@@ -7,6 +7,7 @@ import Art4 from '../../assets/GalleryImages/Art4.jpeg'
 import Art5 from '../../assets/GalleryImages/Art5.jpeg'
 import Art6 from '../../assets/GalleryImages/Art6.jpeg'
 import Art7 from '../../assets/GalleryImages/Art7.jpeg'
+import Button from '../Button';
 
 
 
@@ -45,7 +46,8 @@ const Gallery = () => {
                         </div>
                     </GridGap1>
                 </GridCol>
-                  <button id='but'>View Full Gallery</button>
+                  {/* <button id='but'>View Full Gallery</button> */}
+                  <Button title='View Full Gallery'/>
             </AGallery>
         </>
     )

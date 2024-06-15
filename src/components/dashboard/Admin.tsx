@@ -17,6 +17,7 @@ import Index from "../dashboard/Payment/Index";
 import CreateAuction from "./CreateAuction";
 import ShowroomDetail from "./ShowroomDetail";
 import Analytics from "./analytics/Analytics"
+import Logout from "../../auth/Logout";
 
 const AdminDashboard = () => {
 	const { showDrawer } = useUserContext();
@@ -38,6 +39,7 @@ const AdminDashboard = () => {
 						<Route path="order" element={<Order />} />
 						<Route path="message" element={<Message />} />
 						<Route path="setting" element={<Setting />} />
+						<Route path="logout" element={<Logout />} />
 						<Route path="analytics" element={<Analytics />} />
 						<Route path="orderDetail/:id" element={<OrderDetail />} />
 						<Route path="arts" element={<Category />} />

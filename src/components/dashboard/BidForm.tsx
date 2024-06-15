@@ -21,7 +21,7 @@ const BidForm = ({
 }) => {
   // const { productId } = useParams();
   const dispatch = useDispatch();
-  const { bidPrice, setBidPrice } = useContext(ProductContext);
+  const { bidPrice, setBidPrice, setArtBids } = useContext(ProductContext);
     
   const token = localStorage.getItem("token");
   const bidUser = useSelector((state:State) => state.user.bids)
@@ -43,7 +43,6 @@ const BidForm = ({
 
   const biddingHandler = async (e) => {
     e.preventDefault();
-    console.log("Bidding with bidPrice:", bidPrice);
     dispatch(UserActions.startLoading())
     const config = {
       headers: {
@@ -63,6 +62,7 @@ const BidForm = ({
           console.log("response data", res.data);
           toast.success(res.data.msg);
           dispatch(UserActions.endLoading())
+          setArtBids(prev => !prev);
           // Handle the response as needed
         })
         .catch((err) => {

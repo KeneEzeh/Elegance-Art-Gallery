@@ -3,6 +3,8 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { IoMdClose } from 'react-icons/io'
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import styled from "styled-components";
+import Button from '../Button';
 
 
 
@@ -51,7 +53,7 @@ const Header = () => {
                         <p>"Embark on a Visual Odyssey: <br></br>
                             Our Art Gallery, Where Imagination Flourishes, <br></br>
                             Inviting You to Explore the Endless Tapestry of Creativity!" </p>
-                        <button>Place an order</button>
+                        <Button title = "Place an order" />
                     </div>
                 </Desc>
             </HeaderStyle>
@@ -59,4 +61,4 @@ const Header = () => {
     )
 }
 
-export default Header
+export default Header;

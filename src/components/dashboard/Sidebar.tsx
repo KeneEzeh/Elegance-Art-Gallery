@@ -20,7 +20,7 @@ const sidebarNav: Name[] = [
 ];
 const sidebarNavO: Name[] = [
 	{ name: "Settings", link: "/dashboard/setting", icon: setting },
-	{ name: "Logout", link: "/", icon: logout },
+	{ name: "Logout", link: "/dashboard/logout", icon: logout },
 ];
 
 const SidebarSection = () => {

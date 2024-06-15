@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useState, useEffect, ReactNode, Dispatch, SetStateAction } from "react";
 import axios from "../axios";
 import { Artist } from "../../components/dashboard/helper/Card";
 
@@ -14,14 +14,15 @@ interface IProduct {
 	price: number;
 	artist: Artist;
 	createdAt: string;
-	bid:[];
+	bid: Bids[];
 }
-interface Bids {
+export type Bids = {
 	id: string;
 	artworkID: string;
 	bidderID: string;
 	bidTime: string;
 	price: number;
+	createdAt: string;
 }
 
 
@@ -56,6 +57,10 @@ interface ProductContextProps {
 	fetchEndedArtworks: () => void;
 	fetchArtsOnAuction: () => void;
 	fetchArtsOnSale: () => void;
+	artBids: boolean;
+	setArtBids: Dispatch<SetStateAction<boolean>>;
+	bid: IAuction;
+	setBid: Dispatch<SetStateAction<IAuction>>;
 
 	loadAuction:boolean;
 }
@@ -81,6 +86,8 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	const [artsOnAuction, setArtsOnAuction] = useState<IProduct[]>([]);
 	const [bidPrice, setBidPrice] = useState(1000);
 	const [allBids, setAllBids] = useState<IProduct[]>([]);
+	const [artBids, setArtBids] = useState(false);
+	const [bid, setBid] = useState({} as IAuction);
 
 	const fetchAllArtworksByArtist = async () => {
 		setLoading(true);
@@ -160,7 +167,6 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 			console.log("live Auction", data);
 			setLiveArtwork(data);
 			setloadAuction(false)
-
 		} catch (error) {
 			console.error("Error fetching Live Auctions:", error);
 			setloadAuction(false)
@@ -220,7 +226,7 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 				products, liveArtwork, allAuctions, artworksByArtist, bidPrice, setBidPrice, 
 				loading, fetchAllArtworksByArtist, artists, upcomingArtwork, fetchArtworks, 
 				fetchLiveArtworks,fetchUpcomingArtworks,fetchEndedArtworks, endedArtwork, loadAuction,
-				artsOnSale, artsOnAuction, fetchArtsOnAuction, fetchArtsOnSale}}>
+				artsOnSale, artsOnAuction, fetchArtsOnAuction, fetchArtsOnSale,artBids, setArtBids,bid, setBid }}>
 			{children}
 		</ProductContext.Provider>
 	);

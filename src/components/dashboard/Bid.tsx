@@ -21,6 +21,9 @@ export interface User {
 export interface State {
   user:User;
 }
+interface Bids {
+  bids:[];
+}
 
 const Bid = () => {
   const dispatch = useDispatch();
@@ -28,30 +31,12 @@ const Bid = () => {
   const [bids, setBids] = useState([])
   const bidUser = useSelector((state: State) => state.user.bids);
   const loader = useSelector((state: State) => state.user.loading);
-  console.log(bidUser)
+  // console.log("Bids...",bids)
   // console.log("bid live", liveArtwork);
   // console.log("bid id", productId);
-  const { liveArtwork } = useContext(ProductContext);
-
+  const { liveArtwork, artBids } = useContext(ProductContext);
   const data = liveArtwork.find((p) => p.id === productId);
-  console.log(data?.artwork, "message");
-  // const runner = () => {
-  //   axios
-  //       .get(`http://localhost:5000/artwork/list-bids/${artId}`)
-  //       .then((res) =>{
-  //         console.log("Finally...", res.data);
-  //         // Handle the response as needed
-  //       })
-  // }
-  if (!data) {
-    // toast.error("Artwork not found");
-  }
-  console.log(data?.artworkId)
-  useEffect(()=>{
-    
-    // runner()
-    console.log(data?.artworkId)
-    console.log(productId)
+  const runner = () => {
     const response = axios
         .get(`/artwork/list-bids/${data?.artworkId}`)
         .then((res)=>{
@@ -60,9 +45,39 @@ const Bid = () => {
           setBids(data.artwork.bid)
           // Handle the response as needed
         })
-        console.log(response)
+  }
+  const fetchSingleLiveArtwork = async (productId: string) => {
 
-  },[data?.artworkId, loader])
+		try {
+			axios.get("/artwork/single-live-auction/"+productId).then((res)=>{
+
+        const data = res.data.data;
+        console.log("live Auction", data);
+        setBids(data.artwork.bid)
+        // setArtBids(prev => !prev)
+      });
+		} catch (error) {
+			console.error("Error fetching Live Auctions:", error);
+
+		}
+	};
+  if (!data) {
+    // toast.error("Artwork not found");
+  }
+  console.log(data?.artworkId)
+  useEffect(()=>{
+    runner()
+    console.log(data?.artworkId)
+    console.log(productId)
+    
+
+  },[data?.artworkId, loader]);
+
+  useEffect(() => {
+ fetchSingleLiveArtwork(productId)
+  },[artBids]);
+
+
 
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
   const options2: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
@@ -80,7 +95,7 @@ const Bid = () => {
     const dateB = new Date(b.bidTime).getTime();
     return dateB - dateA;
   });
-  console.log(sortedBids)
+  // console.log(sortedBids)
 
 
   return (

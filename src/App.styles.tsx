@@ -399,8 +399,9 @@ export const AGallery = styled.div`
       margin: auto;
       border-radius: 8px;
       padding: 16px 60px;
-      color: #101828;
-      background: none;
+      color: #0a0b0d;
+      background: #d8d8e8;
+      /* border: 50% solid 2px; */
   }
 
   @media screen and (max-width: 600px){
