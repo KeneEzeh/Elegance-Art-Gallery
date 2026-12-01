@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-	readonly VITE_API_URL?: string;
-	readonly VITE_PAYSTACK_PUBLIC_KEY?: string;
+	readonly API_URL?: string;
+	readonly PAYSTACK_PUBLIC_KEY?: string;
 }
 
 interface ImportMeta {

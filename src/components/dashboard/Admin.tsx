@@ -7,6 +7,7 @@ import Category from "./Category";
 import Payment from "./Payment/Index";
 import Detail from "./Detail";
 import ArtList from "./ArtList";
+import SearchResults from "./SearchResults";
 import Bid from "./Bid";
 import Showroom from "./Showroom";
 import UploadArtwork from "./UploadArtwork";
@@ -46,6 +47,7 @@ const AdminDashboard = () => {
 						<Route path="arts" element={<Category />} />
 						<Route path="detail/:productId" element={<Detail />} />
 						<Route path="artList/:name" element={<ArtList />} />
+						<Route path="search" element={<SearchResults />} />
 						<Route path="bid/:productId" element={<Bid />} />
 						<Route path="paymentModal" element={<PaymentModal />} />
 						<Route path="cart-detail/:cartId" element={<CartDetails />} />
