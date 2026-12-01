@@ -7,24 +7,49 @@ import {
 } from "../../assets/dashboard";
 import { Link } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useProductContext } from "../../Service/contextApi/ProductProvider";
+import { isAxiosError } from "axios";
+import { getArtwork } from "../../api/art";
+import { Art } from "./helper/Card";
 import { formatDate } from "./utils";
 import { editionLabel } from "./utils/edition";
 import loadingA from "../../assets/dashboard/loadingA.svg";
 
 const Detail = () => {
-	const { products, fetchArtworks, catalogLoading } = useProductContext();
 	const { productId } = useParams();
+	const [product, setProduct] = useState<Art | null>(null);
+	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		void fetchArtworks();
-	}, [fetchArtworks]);
+		if (!productId) {
+			setProduct(null);
+			setLoading(false);
+			return;
+		}
 
-	const product = products.find((p) => p.id === productId);
+		const controller = new AbortController();
+		setLoading(true);
+		getArtwork(productId, controller.signal)
+			.then((artwork) => {
+				setProduct(artwork);
+			})
+			.catch((error) => {
+				if (controller.signal.aborted || (isAxiosError(error) && error.code === "ERR_CANCELED")) {
+					return;
+				}
+				setProduct(null);
+			})
+			.finally(() => {
+				if (!controller.signal.aborted) {
+					setLoading(false);
+				}
+			});
 
-	if (catalogLoading && !product) {
+		return () => controller.abort();
+	}, [productId]);
+
+	if (loading) {
 		return <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />;
 	}
 
