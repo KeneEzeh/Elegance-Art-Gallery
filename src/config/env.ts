@@ -1,8 +1,14 @@
-const DEFAULT_API_URL = "http://localhost:5000";
+const LOCAL_API_URL = "http://localhost:5001";
 
 export const getApiUrl = (): string => {
 	const url = import.meta.env.API_URL?.trim();
-	return url ? url.replace(/\/$/, "") : DEFAULT_API_URL;
+	if (url) {
+		return url.replace(/\/$/, "");
+	}
+	if (import.meta.env.DEV) {
+		return LOCAL_API_URL;
+	}
+	throw new Error("API_URL is missing. Set it in the host environment and rebuild.");
 };
 
 export const getPaystackPublicKey = (): string => {
