@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { Link } from "react-router-dom";
 import axios from '../../Service/axios';
 import { useParams } from "react-router";
-import { Order, User } from "./Order";
+import { formatOrderShipping, Order, User } from "./Order";
 import { Art, Artist } from "./helper/Card";
 
 
@@ -96,7 +96,7 @@ const OrderDetail = () => {
           <Detail>
             Delivery Address:{" "}
             <span>
-            {user?.address}
+            {formatOrderShipping(order, user)}
             </span>
           </Detail>
           <Detail>

@@ -1,16 +1,17 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { loveIcon, marisPic, arrowLeft } from "../../assets/dashboard";
 import { numberWithCommas } from "./utils";
 import { Link, useParams } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
 import BidForm from "./BidForm";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 // import { toast } from "react-toastify";
 import axios from "../../Service/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { UserActions } from "../../store/user";
 import { TbCurrencyNaira } from "react-icons/tb";
+import loadingA from "../../assets/dashboard/loadingA.svg";
 
 export interface User {
   loading: boolean;
@@ -34,48 +35,26 @@ const Bid = () => {
   // console.log("Bids...",bids)
   // console.log("bid live", liveArtwork);
   // console.log("bid id", productId);
-  const { liveArtwork, artBids } = useContext(ProductContext);
+  const { liveArtwork, artBids, fetchLiveArtworks, loadAuction } = useProductContext();
   const data = liveArtwork.find((p) => p.id === productId);
-  const runner = () => {
-    const response = axios
-        .get(`/artwork/list-bids/${data?.artworkId}`)
-        .then((res)=>{
-          console.log("response data", res.data);
-          dispatch(UserActions.getBids(res.data))
-          setBids(data.artwork.bid)
-          // Handle the response as needed
-        })
-  }
-  const fetchSingleLiveArtwork = async (productId: string) => {
-
-		try {
-			axios.get("/artwork/single-live-auction/"+productId).then((res)=>{
-
-        const data = res.data.data;
-        console.log("live Auction", data);
-        setBids(data.artwork.bid)
-        // setArtBids(prev => !prev)
-      });
-		} catch (error) {
-			console.error("Error fetching Live Auctions:", error);
-
-		}
-	};
-  if (!data) {
-    // toast.error("Artwork not found");
-  }
-  console.log(data?.artworkId)
-  useEffect(()=>{
-    runner()
-    console.log(data?.artworkId)
-    console.log(productId)
-    
-
-  },[data?.artworkId, loader]);
-
   useEffect(() => {
- fetchSingleLiveArtwork(productId)
-  },[artBids]);
+    void fetchLiveArtworks();
+  }, [fetchLiveArtworks]);
+
+  useEffect(()=>{
+    if (!data?.artworkId) {
+      return;
+    }
+    axios
+      .get(`/artwork/list-bids/${data.artworkId}`)
+      .then((res) => {
+        dispatch(UserActions.getBids(res.data));
+        setBids(res.data.bids ?? data.artwork?.bid ?? []);
+      })
+      .catch((error) => {
+        console.error("Error fetching bids:", error);
+      });
+  },[data?.artworkId, loader, artBids, data?.artwork?.bid, dispatch]);
 
 
 
@@ -97,6 +76,10 @@ const Bid = () => {
   });
   // console.log(sortedBids)
 
+
+  if (loadAuction && !data) {
+    return <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />;
+  }
 
   return (
     <div>

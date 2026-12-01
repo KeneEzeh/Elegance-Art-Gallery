@@ -2,6 +2,7 @@ import { dashboardIcon, autionIcon, messageIcon, wishlistIcon, orderIcon, analyt
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { useUserContext } from "../../Service/contextApi/UserProvider";
+import { isArtist } from "../../auth/session";
 
 type Name = {
 	name: string;
@@ -15,7 +16,7 @@ const sidebarNav: Name[] = [
 	{ name: "My Cart", link: "/dashboard/wishlist", icon: wishlistIcon },
 	{ name: "Showroom", link: "/dashboard/showroom", icon: showroom },
 	{ name: "Orders", link: "/dashboard/order", icon: orderIcon },
-	{ name: "Message", link: "/dashboard/message", icon: messageIcon },
+	{ name: "Notifications", link: "/dashboard/message", icon: messageIcon },
 	{ name: "Analytics", link: "/dashboard/analytics", icon: analyticIcon },
 ];
 const sidebarNavO: Name[] = [
@@ -26,14 +27,12 @@ const sidebarNavO: Name[] = [
 const SidebarSection = () => {
 	const { showDrawerHandle } = useUserContext();
 
-	const role = localStorage.getItem("role");
-
 	return (
 		<>
 			<div style={{ padding: "20px 0" }}>
 				<SideBarTitle>Overview</SideBarTitle>
 				{sidebarNav.map((nav, i) => {
-					if (role !== "Artist" && nav.name === "Showroom") {
+					if (!isArtist() && nav.name === "Showroom") {
 						return null; // Skip Showroom
 					}
 

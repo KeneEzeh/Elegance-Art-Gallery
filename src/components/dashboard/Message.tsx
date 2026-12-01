@@ -5,18 +5,23 @@ import styled from "styled-components";
 import Square from "../../assets/square.png";
 import Search from "../../assets/search.svg";
 
+type NotificationItem = {
+  id?: string;
+  message: string;
+  createdAt: string;
+};
+
 const MessageNotificationCard = () => {
   const username = localStorage.getItem("username");
   const [searchTerm, setSearchTerm] = useState("");
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
-  const handleInputChange = (event) => {
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log("Searching for:", searchTerm);
   };
 
   const fetchNotifications = async () => {
@@ -24,7 +29,7 @@ const MessageNotificationCard = () => {
       const response = await axios.get(
         "/users/get-notifications"
       );
-      setNotifications(response.data.notifications);
+      setNotifications(response.data.notifications ?? []);
     } catch (error) {
       console.error("Error fetching notifications:", error);
     }
@@ -34,13 +39,17 @@ const MessageNotificationCard = () => {
     fetchNotifications();
   }, []);
 
+  const filteredNotifications = notifications.filter((notification) =>
+    notification.message?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <>
       <Container>
         <Content1>
             <div>
               <Header style={{ fontFamily: "Montserrat Alternates" }}>
-                Message
+                Notifications
               </Header>
             </div>
 
@@ -81,8 +90,11 @@ const MessageNotificationCard = () => {
             }}
           />
         </SearchForm>
-        {notifications.map((notification, index) => (
-          <Card key={index}>
+        {filteredNotifications.length === 0 && (
+          <p style={{ margin: "20px 0", textAlign: "center" }}>No notifications yet</p>
+        )}
+        {filteredNotifications.map((notification, index) => (
+          <Card key={notification.id ?? index}>
             <Content>
               <Avatar src={marisPic} alt="Profile" />
               <div>

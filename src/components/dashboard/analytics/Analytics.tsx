@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import styled from "styled-components";
 import {  Chart as ChartJS, defaults} from "chart.js/auto";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
@@ -6,7 +6,7 @@ import axios from "../../../Service/axios";
 import { artData, dummyData } from "../data/analysisData";
 import "./analysis.css";
 import { numberData } from "../data/analysisData";
-import { ProductContext } from "../../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../../Service/contextApi/ProductProvider";
 import { nature } from "../../../assets/dashboard/category";
 
 
@@ -83,7 +83,7 @@ const Analytics = () => {
     Auction:0,
     Sale:0
   }
-  const { allAuctions, artsOnAuction, artsOnSale, products } = useContext(ProductContext);
+  const { allAuctions, products, fetchArtworks, fetchAllAuctions } = useProductContext();
 
   for (let i = 0; i < products.length; i++) {
     if (products[i].artClass == "Sale") {
@@ -129,8 +129,9 @@ const Analytics = () => {
   const category = [oil,penAndInk,Nature,digital,portrait,landscape,ancient,modern]
 
   useEffect(() => {
-    
-  },[]);
+    void fetchArtworks();
+    void fetchAllAuctions();
+  }, [fetchArtworks, fetchAllAuctions]);
   return (
     <>
     

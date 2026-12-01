@@ -2,11 +2,13 @@ import styled from "styled-components";
 import { BsEyeSlash, BsEye } from "react-icons/bs";
 import BackgroundPic from "../assets/backgroundPic.svg";
 import googleIcon from "../components/images/goggle.svg"
-import React, { useState, ChangeEvent, FormEvent } from 'react';
+import React, { useState, ChangeEvent, FormEvent, useEffect } from 'react';
 import { toast } from "react-toastify"
 import axios from "../Service/axios";
 import { Link, useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
+import { getGoogleAuthUrl } from "../config/env";
+import { isAuthenticated } from "../auth/session";
 // import Joi, { Schema, ValidationResult } from 'joi';
 
 
@@ -28,6 +30,13 @@ export type FormDataType = {
 
 const Register = () => {
     const navigate = useNavigate()
+
+    useEffect(() => {
+        if (isAuthenticated()) {
+            navigate("/dashboard/main", { replace: true });
+        }
+    }, [navigate]);
+
     const initialFormData: FormDataType = {
         firstname: '',
         surname: '',
@@ -223,7 +232,7 @@ const Register = () => {
                         <h3 style={{textAlign:"center",fontWeight:"normal"}}>OR</h3>
                         <div className="place" >
                             <Placeholder>
-                                <a href="http://localhost:5000/google">
+                                <a href={getGoogleAuthUrl()}>
                                     <Icon src={googleIcon} alt="Google Icon" />
                                     Sign up with Google
                                 </a>

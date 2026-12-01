@@ -1,4 +1,4 @@
-import React, { useRef, useState, ChangeEvent, FormEvent, useContext } from "react";
+import React, { useRef, useState, ChangeEvent, FormEvent } from "react";
 import styled from "styled-components";
 import { z, ZodError } from "zod";
 import axios from "../../Service/axios";
@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { arrowLeft, fileupload } from "../../assets/dashboard";
 import { toast } from "react-toastify";
 import BeatLoader from "react-spinners/BeatLoader";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 
 const categories = ["Nature", "Portrait", "Landscape", "Ancient", "Modern", "Oil on Canvas", "Pen and Ink", "Digital Paint"];
 
@@ -19,6 +19,11 @@ const artworkSchema = z.object({
 		.number()
 		.refine((value) => value > 0, { message: "Price must be greater than 0" })
 		.refine((value) => !isNaN(value), { message: "Price must be a number" }),
+	editionSize: z
+		.number()
+		.int()
+		.min(1, { message: "Edition size must be at least 1" })
+		.max(500, { message: "Edition size cannot exceed 500" }),
 	imageUrl: z.string().url({ message: "Artwork image is required" }),
 });
 
@@ -29,14 +34,15 @@ const UploadArtwork = () => {
 	const [image, setImage] = useState<string | null>(null);
 	const [myFile, setMyFile] = useState<File | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const { fetchArtworks } = useContext(ProductContext);
+	const { fetchArtworks } = useProductContext();
 	const [data, setData] = useState<ArtworkFormData>({
 		artName: "",
 		price: 0,
+		editionSize: 1,
 		category: "",
 		artClass: "",
 		description: "",
-		imageUrl: "http://localhost:5000/users/image",
+		imageUrl: "https://example.com/artwork-placeholder",
 	});
 	const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -86,6 +92,7 @@ const UploadArtwork = () => {
 		setLoading(true);
 		try {
 			data.price = parseFloat(data.price.toString());
+			data.editionSize = data.artClass === "Auction" ? 1 : parseInt(data.editionSize.toString(), 10) || 1;
 
 			// Validate using Zod
 			artworkSchema.parse(data);
@@ -113,7 +120,7 @@ const UploadArtwork = () => {
 					
 					data.imageUrl = imageUrl;
 					console.log(data)
-					const res = await axios.post(`/art/create-Art`, data);
+					const res = await axios.post(`/art/create-art`, data);
 					console.log("artwork Res", res);
 					if (res.status == 201) {
 						setLoading(false);
@@ -129,6 +136,7 @@ const UploadArtwork = () => {
 							artClass: "",
 							description: "",
 							price: 0,
+							editionSize: 1,
 							imageUrl: "",
 						});
 
@@ -201,6 +209,24 @@ const UploadArtwork = () => {
 								<FormInput type="number" name="price" value={data.price} onChange={handleChange} placeholder="100,000.00" />
 							</label>
 							{formErrors.price && <ErrorMessage>{formErrors.price}</ErrorMessage>}
+						</div>
+						<div>
+							<label>
+								Edition size:
+								<FormInput
+									type="number"
+									name="editionSize"
+									min={1}
+									max={500}
+									value={data.artClass === "Auction" ? 1 : data.editionSize}
+									onChange={handleChange}
+									disabled={data.artClass === "Auction"}
+								/>
+							</label>
+							<p style={{ fontSize: "12px", color: "#667085", marginTop: "-4px" }}>
+								1 is a unique original. Use a higher number for limited-edition copies.
+							</p>
+							{formErrors.editionSize && <ErrorMessage>{formErrors.editionSize}</ErrorMessage>}
 						</div>
 					</div>
 

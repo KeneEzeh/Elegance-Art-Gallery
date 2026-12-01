@@ -18,6 +18,7 @@ import CreateAuction from "./CreateAuction";
 import ShowroomDetail from "./ShowroomDetail";
 import Analytics from "./analytics/Analytics"
 import Logout from "../../auth/Logout";
+import Protected from "../../auth/Protected";
 
 const AdminDashboard = () => {
 	const { showDrawer } = useUserContext();
@@ -47,15 +48,40 @@ const AdminDashboard = () => {
 						<Route path="artList/:name" element={<ArtList />} />
 						<Route path="bid/:productId" element={<Bid />} />
 						<Route path="paymentModal" element={<PaymentModal />} />
-						<Route path="showroom" element={<Showroom />} />
-						<Route path="showroom/upload" element={<UploadArtwork />} />
 						<Route path="cart-detail/:cartId" element={<CartDetails />} />
 						<Route path="payment-info/:atId" element={<Index />} />
-						{/* <Route path="/delivery/:artId/add-address" element={<Modal />} /> */}
-						<Route path="showroom" element={<Showroom />} />
-						<Route path="/showroom/upload" element={<UploadArtwork />} />
-						<Route path="/showroom/create-auction/:artId" element={<CreateAuction />} />
-						<Route path="showroom-detail/:productId" element={<ShowroomDetail />} />
+						<Route
+							path="showroom"
+							element={
+								<Protected roles={["Artist"]}>
+									<Showroom />
+								</Protected>
+							}
+						/>
+						<Route
+							path="showroom/upload"
+							element={
+								<Protected roles={["Artist"]}>
+									<UploadArtwork />
+								</Protected>
+							}
+						/>
+						<Route
+							path="showroom/create-auction/:artId"
+							element={
+								<Protected roles={["Artist"]}>
+									<CreateAuction />
+								</Protected>
+							}
+						/>
+						<Route
+							path="showroom-detail/:productId"
+							element={
+								<Protected roles={["Artist"]}>
+									<ShowroomDetail />
+								</Protected>
+							}
+						/>
 					</Routes>
 				</MainContent>
 			</ContentContainer>

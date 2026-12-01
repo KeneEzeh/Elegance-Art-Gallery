@@ -2,22 +2,27 @@ import styled from "styled-components";
 import { timeIcon, loveIcon, marisPic, arrowLeft } from "../../assets/dashboard";
 import { Link, useNavigate } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
-import { useContext } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 import { formatDate } from "./utils";
+import loadingA from "../../assets/dashboard/loadingA.svg";
 
 const ShowroomDetail = () => {
 	const navigate = useNavigate();
-	const { products } = useContext(ProductContext);
-	// const { allAuctions } = useContext(ProductContext);
+	const { artworksByArtist, fetchAllArtworksByArtist, loading } = useProductContext();
 	const picture = localStorage.getItem("profilePic");
-
 	const { productId } = useParams();
 
-	console.log("Show room detail", productId);
+	useEffect(() => {
+		void fetchAllArtworksByArtist();
+	}, [fetchAllArtworksByArtist]);
 
-	const product = products.find((p) => p.id === productId);
+	const product = artworksByArtist.find((p) => p.id === productId);
+
+	if (loading && !product) {
+		return <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />;
+	}
 
 	if (!product) {
 		return <p>Artwork not found</p>;

@@ -4,10 +4,12 @@ import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import BackgroundPic from "../assets/backgroundPic.svg";
 import googleIcon from "../components/images/goggle.svg";
 import orIcon from "../components/images/Frame 40.png"
-import { loginUser, getUser } from "../api/user";
-import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../api/user";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import BeatLoader from "react-spinners/BeatLoader";
+import { isAuthenticated } from "../auth/session";
+import { getGoogleAuthUrl } from "../config/env";
 
 import { toast } from "react-toastify";
 
@@ -251,17 +253,21 @@ const Login = () => {
 		password: "",
 	};
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
 	const [passwordVisible, setPasswordVisible] = useState(false);
 	const [formData, setFormData] = useState<LoginDataType>(initialFormData);
 	// const [loading, setLoading] = useState(false);
 	// const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
 	useEffect(() => {
-		localStorage.removeItem("token");
-		localStorage.removeItem("role");
-		localStorage.removeItem("username");
-		localStorage.removeItem("user");
-	}, []);
+		const error = searchParams.get("error");
+		if (error) {
+			toast.error(decodeURIComponent(error));
+		}
+		if (isAuthenticated()) {
+			navigate("/dashboard/main", { replace: true });
+		}
+	}, [navigate, searchParams]);
 
 	const togglePasswordVisibility = () => {
 		setPasswordVisible(!passwordVisible);
@@ -280,15 +286,16 @@ const Login = () => {
 		try {
 			console.log("Loader", loader);
 			loginUser(formData, dispatch).then((res) => {
+				if (!res) {
+					toast.error("Unable to log in. Please try again.");
+					return;
+				}
 				if (res.data.error) {
 					toast.error(res.data.error);
 					res.data.error == "Please verify your email" ? navigate("/verify-user") : null;
-					console.log(res.data.error);
 				}
 				if (res.status == 200) {
 					toast.success(res.data.message);
-					localStorage.setItem("user", res.data.user);
-					console.log(res);
 					navigate("/dashboard/main");
 				}
 			});
@@ -298,9 +305,6 @@ const Login = () => {
 		}
 	};
 
-	useEffect(() => {
-		getUser(dispatch);
-	}, [dispatch]);
 
 	return (
 		<BackgroundDiv>
@@ -312,7 +316,7 @@ const Login = () => {
 					</div>
 				</div>
 				<Placeholder>
-					<a href="http://localhost:5000/google">
+					<a href={getGoogleAuthUrl()}>
 						<Icon src={googleIcon} alt="Google Icon" />
 						Sign in with Google
 					</a>

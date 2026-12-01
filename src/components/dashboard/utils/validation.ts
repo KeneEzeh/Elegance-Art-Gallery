@@ -12,6 +12,12 @@ export const artworkSchema = z.object({
 		message: "Invalid Category",
 	}),
 
+	editionSize: z
+		.number()
+		.int()
+		.min(1, { message: "Edition size must be at least 1" })
+		.max(500, { message: "Edition size cannot exceed 500" })
+		.optional(),
 	price: z
 		.string()
 		.refine((value) => parseFloat(value) > 0, { message: "Price must be greater than 0" })

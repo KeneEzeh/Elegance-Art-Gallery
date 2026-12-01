@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import BeatLoader from "react-spinners/BeatLoader";
 import { toast } from "react-toastify";
 import { styled } from "styled-components";
+import { getRole } from "../../auth/session";
 
 export type EditPassword = {
   password: string;
@@ -44,7 +45,8 @@ const Password = () => {
     }
 
     try {
-      const response = await axios.patch(`/users/change-password/${token}`, {
+      const passwordPath = getRole() === "Artist" ? `/artist/change-password/${token}` : `/users/change-password/${token}`;
+      const response = await axios.patch(passwordPath, {
         newPassword: editForm.newPassword,
         password: editForm.password,
         confirmPassword: editForm.confirmPassword,

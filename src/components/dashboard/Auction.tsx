@@ -1,27 +1,20 @@
-import { useContext, useEffect } from "react";
+import { useEffect } from "react";
 import { ContentSection, FeaturedSection } from "./helper/styles";
 import { AuctionCard, IAuction, LiveAuctionCard } from "./helper/Card";
 import { time } from "../../assets/dashboard";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 import { useNavigate } from "react-router-dom";
 import loadingA from "../../assets/dashboard/loadingA.svg";
 
 
 const Auction = () => {
-  const { liveArtwork, upcomingArtwork, fetchLiveArtworks,fetchUpcomingArtworks, loadAuction } = useContext(ProductContext);
+  const { liveArtwork, upcomingArtwork, fetchLiveArtworks,fetchUpcomingArtworks, loadAuction } = useProductContext();
   const navigate = useNavigate();
 
 useEffect(() => {
-  let isMounted = true;
-		if (isMounted) {
-      fetchLiveArtworks();
-      fetchUpcomingArtworks();
-		}
-
-		return () => {
-			isMounted = false;
-		};
-},[])
+  void fetchLiveArtworks();
+  void fetchUpcomingArtworks();
+}, [fetchLiveArtworks, fetchUpcomingArtworks]);
 
   const bidArtwork = (artId: string) => {
     navigate(`/dashboard/bid/${artId}`);

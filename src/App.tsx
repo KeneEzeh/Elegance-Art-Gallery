@@ -10,6 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import AdminDashboard from "./components/dashboard/Admin";
 import Protected from "./auth/Protected";
+import AuthCallback from "./auth/AuthCallback";
 
 // import './App.css'
 
@@ -25,6 +26,7 @@ function App() {
 				<Route path="/reset-password/:tokenParam" element={<ResetPassword />} />
 				<Route path="/register" element={<Register />} />
 				<Route path="/login" element={<Login />} />
+				<Route path="/auth/callback" element={<AuthCallback />} />
 				<Route
 					path="dashboard/*"
 					element={

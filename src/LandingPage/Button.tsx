@@ -1,9 +1,9 @@
 import React from 'react';
 import styled from "styled-components";
 
-function Button({title}: {title: string}) {
+function Button({ title, onClick }: { title: string; onClick?: () => void }) {
   return (
-    <LandingPageButton type='button'>
+    <LandingPageButton type='button' onClick={onClick}>
       {title}
     </LandingPageButton>
   )

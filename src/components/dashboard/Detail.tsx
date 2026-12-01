@@ -7,17 +7,26 @@ import {
 } from "../../assets/dashboard";
 import { Link } from "react-router-dom";
 import { ProfileAvatar, FlexIcon } from "./helper/styles";
-import { useContext } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 import { formatDate } from "./utils";
+import { editionLabel } from "./utils/edition";
+import loadingA from "../../assets/dashboard/loadingA.svg";
 
 const Detail = () => {
-	const { products } = useContext(ProductContext);
-
+	const { products, fetchArtworks, catalogLoading } = useProductContext();
 	const { productId } = useParams();
 
+	useEffect(() => {
+		void fetchArtworks();
+	}, [fetchArtworks]);
+
 	const product = products.find((p) => p.id === productId);
+
+	if (catalogLoading && !product) {
+		return <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />;
+	}
 
 	if (!product) {
 		return <p>Artwork not found</p>;
@@ -38,6 +47,7 @@ const Detail = () => {
 					<h3>Popular Art</h3>
 					<img src={imageUrl} alt="" />
 					<h4>{artName}</h4>
+					<p>{editionLabel(product)}</p>
 
 					<FlexIcon>
 						<img src={timeIcon} alt="Time icon" />

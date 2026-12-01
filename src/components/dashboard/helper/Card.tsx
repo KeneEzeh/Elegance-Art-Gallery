@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { marisPic, location, loveIconWhite, timeIcon } from "../../../assets/dashboard";
 import { FlexIcon } from "./styles";
 import { dateDiff, formatDateByYear, numberWithCommas } from "../utils";
+import { editionLabel, isSoldOut } from "../utils/edition";
 import { TbCurrencyNaira } from "react-icons/tb";
 
 export interface Artist {
@@ -31,6 +32,8 @@ export interface Art {
 	description: string;
 	artistID: string;
 	soldOut: boolean;
+	editionSize?: number;
+	remaining?: number;
 	artClass: string;
 	imageUrl: string;
 	category: string;
@@ -91,6 +94,7 @@ export const Card = ({ image, title, onClick }: Props) => {
 export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: CardProps) => {
 	const { artName, price, imageUrl, artist, artClass, createdAt } = data;
 	const { address, firstname } = artist;
+	const soldOut = isSoldOut(data);
 
 	const Price = styled.span`
 		font-family: "Montserrat";
@@ -133,8 +137,10 @@ export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: Ca
 						<Price>{numberWithCommas(price)}</Price>
 					</span>
 				</FlexIcon>
+				<PriceLabel>{editionLabel(data)}</PriceLabel>
 			</div>
-			<TimeDiv>{showCart && <CartBtn onClick={addToCart}>Add to Cart</CartBtn>}</TimeDiv>
+			<TimeDiv>{showCart && !soldOut && <CartBtn onClick={addToCart}>Add to Cart</CartBtn>}</TimeDiv>
+			<TimeDiv>{showCart && soldOut && "Sold"}</TimeDiv>
 			<TimeDiv>{!showCart && artClass}</TimeDiv>
 			<LikeDiv>
 				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />

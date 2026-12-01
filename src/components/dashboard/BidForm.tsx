@@ -1,8 +1,8 @@
-import React, { useContext, useEffect } from "react";
+import React, { useEffect } from "react";
 import { marisPic } from "../../assets/dashboard";
 import styled from "styled-components";
 import { numberWithCommas } from "./utils";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 import axios from "../../Service/axios";
 import { toast } from "react-toastify";
 // import { useParams } from "react-router-dom";
@@ -21,7 +21,7 @@ const BidForm = ({
 }) => {
   // const { productId } = useParams();
   const dispatch = useDispatch();
-  const { bidPrice, setBidPrice, setArtBids } = useContext(ProductContext);
+  const { bidPrice, setBidPrice, setArtBids } = useProductContext();
     
   const token = localStorage.getItem("token");
   const bidUser = useSelector((state:State) => state.user.bids)

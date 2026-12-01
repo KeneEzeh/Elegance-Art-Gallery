@@ -1,16 +1,22 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { getRole, isAuthenticated } from "./session";
 
 type Props = {
-	children: string | JSX.Element | JSX.Element[];
+	children: JSX.Element;
+	roles?: string[];
 };
 
-const Protected = ({ children }: Props) => {
-	const token = localStorage.getItem("token");
+const Protected = ({ children, roles }: Props) => {
+	const location = useLocation();
 
-	if (!token) {
-		return <Navigate to="/login" replace />;
+	if (!isAuthenticated()) {
+		return <Navigate to="/login" replace state={{ from: location }} />;
 	}
+
+	if (roles?.length && !roles.includes(getRole() ?? "")) {
+		return <Navigate to="/dashboard/main" replace />;
+	}
+
 	return children;
 };
 

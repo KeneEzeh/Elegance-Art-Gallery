@@ -2,13 +2,15 @@ import { HeaderStyle, Title, List, Nav_Link, Desc, HamList, Div,} from '../../Ap
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { IoMdClose } from 'react-icons/io'
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styled from "styled-components";
 import Button from '../Button';
+import { isAuthenticated } from '../../auth/session';
 
 
 
 const Header = () => {
+    const navigate = useNavigate();
     const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
 
     const toggleMenu = () => {
@@ -53,7 +55,7 @@ const Header = () => {
                         <p>"Embark on a Visual Odyssey: <br></br>
                             Our Art Gallery, Where Imagination Flourishes, <br></br>
                             Inviting You to Explore the Endless Tapestry of Creativity!" </p>
-                        <Button title = "Place an order" />
+                        <Button title = "Place an order" onClick={() => navigate(isAuthenticated() ? '/dashboard/main' : '/login')} />
                     </div>
                 </Desc>
             </HeaderStyle>

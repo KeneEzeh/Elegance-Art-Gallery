@@ -1,39 +1,33 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import React, { useContext, useEffect } from "react";
+import React, { useEffect } from "react";
 import styled from "styled-components";
 import { timeIcon, arrowLeft } from "../../../assets/dashboard";
 import { Link, useParams } from "react-router-dom";
 import { TbCurrencyNaira } from "react-icons/tb"
 import Shipping from "./Shipping";
-import { Art } from "../helper/Card";
-import { ProductContext } from "../../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../../Service/contextApi/ProductProvider";
 import { useSelector } from "react-redux";
 import { formatDate, numberWithCommas } from "../utils";
+import loadingA from "../../../assets/dashboard/loadingA.svg";
 
 const Payment = () => {
   // const { arts } = useUserContext();
   const status = useSelector((state:any) => state.user.payStatus)as boolean
     
 
-  const { products } = useContext(ProductContext);
+  const { products, fetchArtworks, catalogLoading } = useProductContext();
 
-  // const [drop, setDrop] = useState(true)
-  const [add, setAdd] = React.useState<Art[]>([]);
-
-  console.log(add)
   const { atId } = useParams();
-  console.log(atId)
 
   useEffect(() => {
-    const carts = localStorage.getItem("carts");
-    if (carts) {
-      setAdd(JSON.parse(carts));
-    }
-  }, []);
+    void fetchArtworks();
+  }, [fetchArtworks]);
 
   const product = products.find((p) => p.id === atId);
-  console.log(product)
+  if (catalogLoading && !product) {
+    return <img src={loadingA} alt="loading" style={{ margin: "20px auto", display: "block" }} />;
+  }
   if (!product) {
     return <p>Product not found</p>;
   }

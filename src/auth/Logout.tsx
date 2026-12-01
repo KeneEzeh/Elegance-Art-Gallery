@@ -1,17 +1,15 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "../Service/axios";
-
-type Props = {
-	children: string | JSX.Element | JSX.Element[];
-};
+import { clearSession } from "./session";
 
 const Logout = () => {
-    useEffect(() => {
-        axios.post("/users/logout");
-    },[]);
-	
-		return <Navigate to="/" replace />;
+	useEffect(() => {
+		void axios.post("/users/logout").catch(() => undefined);
+		clearSession();
+	}, []);
+
+	return <Navigate to="/" replace />;
 };
 
 export default Logout;

@@ -1,27 +1,20 @@
-import { useContext, useEffect } from "react";
+import { useEffect } from "react";
 import { ArtCard } from "./helper/Card";
 import { useNavigate } from "react-router-dom";
 import { ContentSection, FeaturedSection } from "./helper/styles";
-import { ProductContext } from "../../Service/contextApi/ProductProvider";
+import { useProductContext } from "../../Service/contextApi/ProductProvider";
 // import { toast } from "react-toastify";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import loadingA from "../../assets/dashboard/loadingA.svg";
 
 const Showroom = () => {
-	const { artworksByArtist, loading, fetchAllArtworksByArtist } = useContext(ProductContext);
+	const { artworksByArtist, loading, fetchAllArtworksByArtist } = useProductContext();
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		let isMounted = true;
-		if (isMounted) {
-			fetchAllArtworksByArtist();
-		}
-
-		return () => {
-			isMounted = false;
-		};
-	}, []);
+		void fetchAllArtworksByArtist();
+	}, [fetchAllArtworksByArtist]);
 
 	const getArtDetails = (artId: string) => {
 		console.log(artId);

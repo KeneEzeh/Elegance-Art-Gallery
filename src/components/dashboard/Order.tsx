@@ -37,9 +37,26 @@ export interface Order {
     price:number;
     checkoutUrl:string;
     isPaid:boolean;
+	shippingAddressId?: string | null;
+	shippingAddress?: string | null;
+	shippingState?: string | null;
+	shippingZipcode?: string | null;
 	user:User;
 	createdAt:string;
 }
+
+export const formatOrderShipping = (order?: Partial<Order> | null, user?: Partial<User> | null) => {
+	const snapshot = [order?.shippingAddress, order?.shippingState, order?.shippingZipcode]
+		.map((part) => (part == null ? "" : String(part).trim()))
+		.filter(Boolean);
+	if (snapshot.length) {
+		return snapshot.join(", ");
+	}
+	const fallback = [user?.address, user?.state, user?.zipcode]
+		.map((part) => (part == null ? "" : String(part).trim()))
+		.filter(Boolean);
+	return fallback.length ? fallback.join(", ") : "Not provided";
+};
 
 
 
@@ -126,7 +143,7 @@ const Orders = () => {
 								</div>
 								<div>
 									<h4>Delivery Address:</h4>
-									<p>{order.user?.address} </p>
+									<p>{formatOrderShipping(order, order.user)}</p>
 								</div>
 							</Right>
 						</MainDiv>

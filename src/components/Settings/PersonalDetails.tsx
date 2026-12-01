@@ -106,13 +106,22 @@ const PersonalDetails = () => {
       );
       console.log("Data...", data);
 
-      role == "User"
-        ? localStorage.setItem("profilePic", data.data.userUpdate.profilePic)
-        : localStorage.setItem("profilePic", data.data.artistUpdate.profilePic);
-
-        role == "User"
-        ? localStorage.setItem("username", data.data.userUpdate.firstname)
-        : localStorage.setItem("username", data.data.artistUpdate.firstname);
+      const updated = role == "User" ? data.data.userUpdate : data.data.artistUpdate;
+      if (updated?.profilePic) {
+        localStorage.setItem("profilePic", updated.profilePic);
+      }
+      if (updated?.firstname) {
+        localStorage.setItem("username", updated.firstname);
+      }
+      if (updated?.address) {
+        localStorage.setItem("address", updated.address);
+      }
+      if (updated?.state) {
+        localStorage.setItem("state", updated.state);
+      }
+      if (updated?.zipcode != null) {
+        localStorage.setItem("zipcode", String(updated.zipcode));
+      }
       if (data.status == 200) {
         setLoading(false);
         toast.success("update Successful");
