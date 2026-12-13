@@ -4,8 +4,97 @@ import axios from "../Service/axios";
 import { LoginDataType } from "../components/Login";
 import { AppDispatch } from "../store";
 import { AddressData } from "../components/dashboard/Payment/Shipping";
-import { Data } from "../components/dashboard/CartDetails";
 import { getRole, getUserId, setSession, updateSessionAddress } from "../auth/session";
+
+export type PaymentIntent = {
+	reference: string;
+	amount: number;
+	email: string;
+	currency: "NGN";
+};
+
+export type PaymentVerifyRequest = {
+	reference: string;
+	artworkId?: string;
+};
+
+export type PaymentVerifySuccess = {
+	message: string;
+	data: {
+		id: string;
+		paymentReference: string;
+		artworkId: string;
+		isPaid: true;
+	};
+};
+
+export const parsePaymentIntent = (data: unknown): PaymentIntent | null => {
+	if (!data || typeof data !== "object") {
+		return null;
+	}
+
+	const body = data as Record<string, unknown>;
+	if (typeof body.reference !== "string" || !body.reference.trim()) {
+		return null;
+	}
+	if (typeof body.amount !== "number" || !Number.isInteger(body.amount) || body.amount < 100) {
+		return null;
+	}
+	if (typeof body.email !== "string" || !body.email.trim()) {
+		return null;
+	}
+	if (body.currency !== "NGN") {
+		return null;
+	}
+
+	return {
+		reference: body.reference.trim(),
+		amount: body.amount,
+		email: body.email.trim(),
+		currency: "NGN",
+	};
+};
+
+export const parsePaymentVerifySuccess = (data: unknown): PaymentVerifySuccess | null => {
+	if (!data || typeof data !== "object") {
+		return null;
+	}
+
+	const body = data as Record<string, unknown>;
+	if (typeof body.error === "string" && body.error.trim()) {
+		return null;
+	}
+	if (typeof body.message !== "string" || !body.message.trim()) {
+		return null;
+	}
+	if (!body.data || typeof body.data !== "object") {
+		return null;
+	}
+
+	const order = body.data as Record<string, unknown>;
+	if (typeof order.id !== "string" || !order.id.trim()) {
+		return null;
+	}
+	if (typeof order.paymentReference !== "string" || !order.paymentReference.trim()) {
+		return null;
+	}
+	if (typeof order.artworkId !== "string" || !order.artworkId.trim()) {
+		return null;
+	}
+	if (order.isPaid !== true && order.isPaid !== 1) {
+		return null;
+	}
+
+	return {
+		message: body.message.trim(),
+		data: {
+			id: order.id.trim(),
+			paymentReference: order.paymentReference.trim(),
+			artworkId: order.artworkId.trim(),
+			isPaid: true,
+		},
+	};
+};
 
 export const loginUser = async (formData: LoginDataType, dispatch: AppDispatch) => {
 	try {
@@ -29,12 +118,24 @@ export const loginUser = async (formData: LoginDataType, dispatch: AppDispatch) 
 	}
 };
 
-export const paystackVerify = async (cardDetails: Data, dispatch: AppDispatch) => {
+export const createPaymentIntent = async (artworkId: string) => {
+	try {
+		const response = await axios.post("/payment/intent", { artworkId });
+		return response;
+	} catch (err) {
+		if (isAxiosError(err)) {
+			return err.response;
+		}
+		return undefined;
+	}
+};
+
+export const paystackVerify = async (payload: PaymentVerifyRequest, dispatch: AppDispatch) => {
 	try {
 		dispatch(UserActions.startLoading());
-		const response = await axios.post("/payment/verify", cardDetails);
+		const response = await axios.post("/payment/verify", payload);
 
-		if (response.status === 200) {
+		if (response.status === 200 && parsePaymentVerifySuccess(response.data)) {
 			dispatch(UserActions.paySuccess());
 		} else {
 			dispatch(UserActions.payFail());
