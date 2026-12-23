@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import { useUserContext } from "../../Service/contextApi/UserProvider";
 import { isArtist } from "../../auth/session";
+import { color, font, radius, space } from "../../styles/tokens";
 
 type Name = {
 	name: string;
@@ -25,7 +26,8 @@ const sidebarNavO: Name[] = [
 ];
 
 const SidebarSection = () => {
-	const { showDrawerHandle } = useUserContext();
+	const { closeDrawer, isMobileNav, showDrawer } = useUserContext();
+	const linksInert = Boolean(isMobileNav && !showDrawer);
 
 	return (
 		<>
@@ -40,9 +42,9 @@ const SidebarSection = () => {
 						<StyledNavLink
 							to={nav.link}
 							key={i}
-							style={({ isActive }) => ({ backgroundColor: isActive ? "#9fc7fd" : "" })}
-							onClick={showDrawerHandle}>
-							<img src={nav.icon} alt="dashboardIcon" />
+							tabIndex={linksInert ? -1 : undefined}
+							onClick={closeDrawer}>
+							<img src={nav.icon} alt="" aria-hidden="true" />
 							{nav.name}
 						</StyledNavLink>
 					);
@@ -52,8 +54,12 @@ const SidebarSection = () => {
 			<div>
 				<SideBarTitle>Others</SideBarTitle>
 				{sidebarNavO.map((nav, i) => (
-					<StyledNavLink to={nav.link} key={i} style={({ isActive }) => ({ backgroundColor: isActive ? "#9fc7fd" : "" })} onClick={showDrawerHandle}>
-						<img src={nav.icon} alt="dashboardIcon" />
+					<StyledNavLink
+						to={nav.link}
+						key={i}
+						tabIndex={linksInert ? -1 : undefined}
+						onClick={closeDrawer}>
+						<img src={nav.icon} alt="" aria-hidden="true" />
 						{nav.name}
 					</StyledNavLink>
 				))}
@@ -65,41 +71,55 @@ const SidebarSection = () => {
 export default SidebarSection;
 
 const SideBarTitle = styled.h3`
-	font-size: 16px;
-	font-weight: 400;
-	color: #98a2b3;
-	padding: 10px 0;
+	font-family: ${font.body};
+	font-size: ${font.size.xs};
+	font-weight: ${font.weight.medium};
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: ${color.muted};
+	padding: ${space.sm} ${space.sm} ${space.md};
 `;
 
-// const SidebarItem = styled.div`
-// 	padding: 10px;
-// 	cursor: pointer;
-// 	display: flex;
-// 	align-items: center;
-// 	gap: 10px;
-
-// 	&:hover {
-// 		background: #9fc7fd;
-// 		border-radius: 10px;
-// 	}
-// `;
-
 const StyledNavLink = styled(NavLink)`
-	padding: 10px;
+	padding: ${space.sm} ${space.md};
 	cursor: pointer;
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	color: #101828;
-	font-size: 18px;
-	font-weight: 500;
+	gap: ${space.md};
+	color: ${color.charcoal};
+	font-family: ${font.body};
+	font-size: ${font.size.md};
+	font-weight: ${font.weight.medium};
 	text-decoration: none;
-	border-radius: 10px;
+	border-radius: ${radius.md};
+	border-left: 2px solid transparent;
+	margin-bottom: ${space.xs};
 
-	i {
-		margin-right: 10px;
+	img {
+		width: 1.25rem;
+		height: 1.25rem;
+		flex-shrink: 0;
+		opacity: 0.85;
 	}
+
 	&:hover {
-		color: #9fc7fd;
+		background: ${color.mat};
+		color: ${color.charcoal};
+	}
+
+	&:focus-visible {
+		outline: 2px solid ${color.gold};
+		outline-offset: 2px;
+	}
+
+	&.active {
+		background: ${color.mat};
+		color: ${color.charcoal};
+		border-left-color: ${color.gold};
+		font-weight: ${font.weight.semibold};
+
+		img {
+			opacity: 1;
+		}
 	}
 `;

@@ -36,7 +36,7 @@ const AuthCallback = () => {
 		localStorage.setItem("token", token);
 
 		axios
-			.get(`/users/get-user/${payload.id}`)
+			.get("/users/me")
 			.then((res) => {
 				setSession({
 					token,

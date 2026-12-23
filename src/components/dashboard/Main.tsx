@@ -1,7 +1,20 @@
-import { useEffect } from "react";
-import { Card } from "./helper/Card";
-import { useNavigate } from "react-router-dom";
-import { ArtistSection, ContentSection, FeaturedSection } from "./helper/styles";
+import { useEffect, useState } from "react";
+import { GalleryTile } from "./helper/Card";
+import {
+	ArtistGrid,
+	CategoryGrid,
+	EmptyHint,
+	GalleryPage,
+	GallerySection,
+	GallerySectionTitle,
+	LoadingFrame,
+	LoadingGrid,
+	PageIntro,
+	VisuallyHidden,
+	PageLead,
+	PageTitle,
+	StatusHint,
+} from "./helper/styles";
 import { landscape, portrait, ancient, modern, oilAndCanvas, penAndInk, nature, digitalPainting } from "../../assets/dashboard/category/index";
 import { useProductContext } from "../../Service/contextApi/ProductProvider";
 
@@ -16,37 +29,92 @@ const categories = [
 	{ name: "Digital Paint", img: digitalPainting },
 ];
 
+const artistLabel = (artist: { [key: string]: string | number }): string => {
+	const first = typeof artist.firstname === "string" ? artist.firstname.trim() : "";
+	const last = typeof artist.surname === "string" ? artist.surname.trim() : "";
+	return [first, last].filter(Boolean).join(" ");
+};
+
+const artistImage = (artist: { [key: string]: string | number }): string => {
+	return typeof artist.profilePic === "string" ? artist.profilePic : "";
+};
+
+type ArtistStatus = "loading" | "ready" | "error";
+
 const Main = () => {
 	const { artists, fetchArtists } = useProductContext();
-	const navigate = useNavigate();
+	const [artistStatus, setArtistStatus] = useState<ArtistStatus>("loading");
 
 	useEffect(() => {
-		void fetchArtists();
+		let cancelled = false;
+		setArtistStatus("loading");
+
+		void fetchArtists()
+			.then(() => {
+				if (!cancelled) {
+					setArtistStatus("ready");
+				}
+			})
+			.catch(() => {
+				if (!cancelled) {
+					setArtistStatus("error");
+				}
+			});
+
+		return () => {
+			cancelled = true;
+		};
 	}, [fetchArtists]);
 
-	const getArts = (name: string) => {
-		navigate(`/dashboard/artList/${name}`);
-	};
-
 	return (
-		<>
-			<ContentSection>
-				<h3>Art Categories</h3>
-				<FeaturedSection>
-					{categories.map((cat, index) => (
-						<Card key={index} image={cat.img} title={cat.name} onClick={() => getArts(cat.name)} />
-					))}
-				</FeaturedSection>
-			</ContentSection>
+		<GalleryPage>
+			<PageIntro>
+				<PageTitle>The Gallery</PageTitle>
+				<PageLead>Explore artworks by category and discover the artists behind them.</PageLead>
+			</PageIntro>
 
-			<ContentSection>
-				<h3>Popular Artists</h3>
-				<ArtistSection>
-					{artists.length > 0 &&
-						artists.map((artist, index) => <Card key={index} image={artist.profilePic as string} title={artist.firstname as string} />)}
-				</ArtistSection>
-			</ContentSection>
-		</>
+			<GallerySection aria-labelledby="gallery-categories-heading">
+				<GallerySectionTitle id="gallery-categories-heading">Art Categories</GallerySectionTitle>
+				<CategoryGrid>
+					{categories.map((cat) => (
+						<GalleryTile
+							key={cat.name}
+							image={cat.img}
+							title={cat.name}
+							to={`/dashboard/artList/${cat.name}`}
+							variant="category"
+						/>
+					))}
+				</CategoryGrid>
+			</GallerySection>
+
+			<GallerySection aria-labelledby="gallery-artists-heading">
+				<GallerySectionTitle id="gallery-artists-heading">Artists</GallerySectionTitle>
+				{artistStatus === "loading" ? (
+					<LoadingGrid aria-busy="true" aria-live="polite">
+						<VisuallyHidden>Loading artists.</VisuallyHidden>
+						<LoadingFrame aria-hidden="true" />
+						<LoadingFrame aria-hidden="true" />
+						<LoadingFrame aria-hidden="true" />
+					</LoadingGrid>
+				) : artistStatus === "error" ? (
+					<StatusHint role="status">Unable to load artists.</StatusHint>
+				) : artists.length === 0 ? (
+					<EmptyHint>No artists to show yet.</EmptyHint>
+				) : (
+					<ArtistGrid>
+						{artists.map((artist, index) => (
+							<GalleryTile
+								key={typeof artist.id === "string" ? artist.id : index}
+								image={artistImage(artist)}
+								title={artistLabel(artist)}
+								variant="portrait"
+							/>
+						))}
+					</ArtistGrid>
+				)}
+			</GallerySection>
+		</GalleryPage>
 	);
 };
 
