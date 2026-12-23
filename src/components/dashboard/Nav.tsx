@@ -1,22 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import { Link } from "react-router-dom";
 import { useUserContext } from "../../Service/contextApi/UserProvider";
 import { notification, logo, dp } from "../../assets/dashboard";
 import { FaTimes, FaBars } from "react-icons/fa";
 import SearchInput from "./helper/Search";
 import NotificationModal from "./NotificatinModal";
-import axios from "../../Service/axios";
+import { breakpoint, color, font, shadow, space } from "../../styles/tokens";
 
 const Nav = () => {
   const localName = localStorage.getItem("username");
-  
   const pic = localStorage.getItem("profilePic");
-  console.log(localName);
   const { showDrawer, showDrawerHandle } = useUserContext();
-  console.log(showDrawer);
-
   const [modal, setModal] = useState(false);
-  
 
   const toggleModal = () => {
     setModal(!modal);
@@ -27,108 +23,109 @@ const Nav = () => {
     setModal(false);
   };
 
-  
-  // Add an event listener to detect clicks outside the modal
-
   return (
     <>
      <Navbar>
-      <Hamburger>
-        {showDrawer ? (
-          <FaTimes onClick={showDrawerHandle} />
-        ) : (
-          <FaBars onClick={showDrawerHandle} />
-        )}
+      <Hamburger
+        id="dashboard-menu-toggle"
+        type="button"
+        aria-expanded={showDrawer}
+        aria-controls="dashboard-sidebar"
+        aria-label={showDrawer ? "Close menu" : "Open menu"}
+        onClick={showDrawerHandle}
+      >
+        {showDrawer ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
       </Hamburger>
-      <Logo onClick={showDrawerHandle}>
-        <img src={logo} alt="logo" height="100%" width="100%" />
+      <Logo to="/dashboard/main">
+        <img src={logo} alt="Artistic Elegance Gallery" height="100%" width="100%" />
       </Logo>
       <SearchInput />
       <Profile>
-        <img onClick={toggleModal} src={notification} alt="Notification" />
-        <ProfileAvatar src={pic !== "null" ? pic : dp} alt="Profile" />
-        <ProfileSpan>{localName}</ProfileSpan>
+        <NotificationButton type="button" onClick={toggleModal} aria-label="Notifications">
+          <img src={notification} alt="" aria-hidden="true" />
+        </NotificationButton>
+        <ProfileLink to="/dashboard/setting" aria-label={localName ? `${localName}, settings` : "Settings"}>
+          <ProfileAvatar src={pic !== "null" ? pic : dp} alt="" />
+          <ProfileSpan>{localName}</ProfileSpan>
+        </ProfileLink>
       </Profile>
 
     </Navbar>
           {modal && <NotificationModal onClose={closeModal} />}
 
     </>
-   
+
   );
 };
 
 export default Nav;
 
-// export const Buyer = styled.div`
-//   width: 100%;
-//   height: 48px;
-//   gap: 10px;
-//   margin-top: 9px;
-//   display: flex;
-  
-//   .buyerImg {
-//     width: 25%;
-//     height: 100%;
-//     border-radius: 50%;
-//     position: relative;
-//     overflow: hidden;
-//   }
-
-//   img {
-//     width: 100%;
-//     height: 100%;
-//     object-fit: cover;
-//     object-position: center;
-//     display: block;
-//   }
-
-//   span {
-//     font-size: 16px;
-//     font-family: "Montserrat", sans-serif;
-//     line-height: 19.5px;
-//     font-weight: 500;
-//   }
-
-//   p {
-//     font-size: 14px;
-//     font-family: "Montserrat", sans-serif;
-//   }
-// `;
-
-const Navbar = styled.div`
+const Navbar = styled.header`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 40px 20px 20px;
-  background: #fff;
-  /* color: #fff; */
-  position: fixed;
-  z-index: 100;
+  gap: ${space.md};
+  min-height: var(--dashboard-header-height, 4.5rem);
+  padding: 0 ${space.xl} 0 ${space.lg};
+  background: ${color.ivory};
+  color: ${color.charcoal};
+  border-bottom: 1px solid ${color.border};
+  box-shadow: ${shadow.quiet};
+  position: sticky;
+  top: 0;
+  z-index: 40;
   width: 100%;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-  position: relative;
+  flex-shrink: 0;
+  font-family: ${font.body};
 
-  @media (max-width: 768px) {
-    padding: 20px;
+  @media (max-width: ${breakpoint.desktop - 1}px) {
+    padding: 0 ${space.lg};
   }
 `;
 
-const Hamburger = styled.span`
+const Hamburger = styled.button`
   display: none;
-  font-size: 30px;
-  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: ${space.sm};
+  border: 1px solid transparent;
+  background: transparent;
+  color: ${color.charcoal};
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  @media (max-width: 768px) {
-    display: block;
+
+  &:focus-visible {
+    outline: 2px solid ${color.gold};
+    outline-offset: 2px;
+  }
+
+  @media (max-width: ${breakpoint.desktop - 1}px) {
+    display: flex;
   }
 `;
 
-const Logo = styled.h1`
-  font-size: 24px;
-  cursor: pointer;
+const Logo = styled(Link)`
+  display: block;
+  width: 7.5rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  text-decoration: none;
 
-  @media (max-width: 768px) {
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${color.gold};
+    outline-offset: 2px;
+  }
+
+  @media (max-width: ${breakpoint.desktop - 1}px) {
     display: none;
   }
 `;
@@ -136,13 +133,51 @@ const Logo = styled.h1`
 const Profile = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: ${space.md};
+  flex-shrink: 0;
+`;
+
+const NotificationButton = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: ${space.xs};
+  border: 1px solid transparent;
+  background: transparent;
   cursor: pointer;
+
+  img {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${color.gold};
+    outline-offset: 2px;
+  }
+`;
+
+const ProfileLink = styled(Link)`
+  display: flex;
+  align-items: center;
+  gap: ${space.sm};
+  text-decoration: none;
+  color: ${color.charcoal};
+  font-family: ${font.body};
+
+  &:focus-visible {
+    outline: 2px solid ${color.gold};
+    outline-offset: 2px;
+  }
 `;
 
 const ProfileSpan = styled.span`
   display: block;
-  @media (max-width: 768px) {
+  font-size: ${font.size.sm};
+  font-weight: ${font.weight.medium};
+  @media (max-width: ${breakpoint.desktop - 1}px) {
     display: none;
   }
 `;
@@ -151,4 +186,6 @@ const ProfileAvatar = styled.img`
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  border: 1px solid ${color.border};
+  object-fit: cover;
 `;

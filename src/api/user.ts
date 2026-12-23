@@ -4,7 +4,7 @@ import axios from "../Service/axios";
 import { LoginDataType } from "../components/Login";
 import { AppDispatch } from "../store";
 import { AddressData } from "../components/dashboard/Payment/Shipping";
-import { getRole, getUserId, setSession, updateSessionAddress } from "../auth/session";
+import { getRole, setSession, updateSessionAddress } from "../auth/session";
 
 export type PaymentIntent = {
 	reference: string;
@@ -160,14 +160,12 @@ export type SavedShippingAddress = AddressData & {
 };
 
 export const fetchDeliveryAddress = async (): Promise<AddressData | null> => {
-	const userId = getUserId();
 	const role = getRole();
-	if (!userId) {
+	if (role !== "User" && role !== "Artist") {
 		return null;
 	}
 
-	const path =
-		role === "User" ? `/delivery/${userId}/address` : `/delivery/${userId}/artist-address`;
+	const path = role === "User" ? "/delivery/address" : "/delivery/artist-address";
 	const response = await axios.get(path);
 	const data = response.data as AddressData;
 	return {
@@ -198,12 +196,8 @@ export const fetchShippingBook = async (): Promise<SavedShippingAddress[]> => {
 export const shipping = async (formDetails: AddressData, dispatch: AppDispatch) => {
 	try {
 		dispatch(UserActions.startLoading());
-		const userId = getUserId();
 		const role = getRole();
-		const path =
-			role === "User"
-				? `/delivery/${userId}/add-address`
-				: `/delivery/${userId}/add-artist-address`;
+		const path = role === "User" ? "/delivery/add-address" : "/delivery/add-artist-address";
 		const response = await axios.post(path, formDetails);
 
 		if (response.status === 200 && response.data?.user) {

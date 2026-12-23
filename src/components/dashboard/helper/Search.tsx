@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 import { FaSearch } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { breakpoint, color, font, radius, space } from "../../../styles/tokens";
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -39,7 +40,7 @@ const Search = () => {
 				autoComplete="off"
 			/>
 			<SearchButton type="submit" aria-label="Search">
-				<FaSearch />
+				<FaSearch aria-hidden="true" />
 			</SearchButton>
 		</SearchForm>
 	);
@@ -48,23 +49,37 @@ const Search = () => {
 const SearchForm = styled.form`
 	position: relative;
 	width: 30%;
-	border-radius: 50px;
+	min-width: 10rem;
 
-	@media (max-width: 768px) {
+	@media (max-width: ${breakpoint.desktop - 1}px) {
 		width: auto;
 		flex: 1;
+		min-width: 0;
 	}
 `;
 
 const SearchInput = styled.input`
 	width: 100%;
-	padding: 8px 10px 8px 36px;
-	border: 1px solid #ccc;
-	border-radius: 16px;
-	outline: none;
+	padding: ${space.sm} ${space.md} ${space.sm} 2.25rem;
+	border: 1px solid ${color.border};
+	border-radius: ${radius.md};
+	background: ${color.white};
+	color: ${color.charcoal};
+	font-family: ${font.body};
+	font-size: ${font.size.sm};
 
-	@media (max-width: 768px) {
-		width: 170px;
+	&::placeholder {
+		color: ${color.muted};
+	}
+
+	&:focus {
+		outline: 2px solid ${color.gold};
+		outline-offset: 2px;
+		border-color: ${color.gold};
+	}
+
+	@media (max-width: ${breakpoint.desktop - 1}px) {
+		width: 100%;
 	}
 `;
 
@@ -73,12 +88,17 @@ const SearchButton = styled.button`
 	top: 1px;
 	left: 2px;
 	bottom: 1px;
-	padding: 10px 3px 10px 10px;
+	padding: ${space.sm} ${space.sm} ${space.sm} ${space.md};
 	border: none;
-	background: #fff;
-	border-radius: 16px;
-	color: #ccc;
+	background: transparent;
+	border-radius: ${radius.md};
+	color: ${color.muted};
 	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid ${color.gold};
+		outline-offset: 2px;
+	}
 `;
 
 export default Search;

@@ -51,6 +51,9 @@ interface ProductContextProps {
 	setBidPrice: (bidPrice: number) => void;
 	loading: boolean;
 	catalogLoading: boolean;
+	catalogError: boolean;
+	auctionCatalogLoading: boolean;
+	auctionCatalogError: boolean;
 	fetchAllArtworksByArtist: () => Promise<void>;
 	artists: { [key: string]: string | number }[];
 	upcomingArtwork: IAuction[];
@@ -97,6 +100,9 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	const [artists, setArtists] = useState<{ [key: string]: string | number }[]>([]);
 	const [loading, setLoading] = useState<boolean>(false);
 	const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
+	const [catalogError, setCatalogError] = useState<boolean>(false);
+	const [auctionCatalogLoading, setAuctionCatalogLoading] = useState<boolean>(false);
+	const [auctionCatalogError, setAuctionCatalogError] = useState<boolean>(false);
 	const [loadAuction, setloadAuction] = useState<boolean>(false);
 	const [artsOnSale, setArtsOnSale] = useState<IProduct[]>([]);
 	const [artsOnAuction, setArtsOnAuction] = useState<IProduct[]>([]);
@@ -118,11 +124,14 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 
 	const fetchArtworks = useCallback(async () => {
 		setCatalogLoading(true);
+		setCatalogError(false);
 		try {
 			const response = await axios.get("/art/getAll");
 			setProducts(asList(response.data.data));
+			setCatalogError(false);
 		} catch (error) {
 			console.error("Error fetching products:", error);
+			setCatalogError(true);
 		} finally {
 			setCatalogLoading(false);
 		}
@@ -134,6 +143,7 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 			setArtists(asList(response.data.artists));
 		} catch (error) {
 			console.error("Error fetching Artist:", error);
+			throw error;
 		}
 	}, []);
 
@@ -156,11 +166,17 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 	}, []);
 
 	const fetchAllAuctions = useCallback(async () => {
+		setAuctionCatalogLoading(true);
+		setAuctionCatalogError(false);
 		try {
 			const response = await axios.get("/auction/get-auctions");
 			setAllAuctions(asList(response.data.data));
+			setAuctionCatalogError(false);
 		} catch (error) {
 			console.error("Error fetching Live Auctions:", error);
+			setAuctionCatalogError(true);
+		} finally {
+			setAuctionCatalogLoading(false);
 		}
 	}, []);
 
@@ -217,6 +233,9 @@ const ProductProvider: React.FC<ProductProviderProps> = ({ children }) => {
 				setBidPrice,
 				loading,
 				catalogLoading,
+				catalogError,
+				auctionCatalogLoading,
+				auctionCatalogError,
 				fetchAllArtworksByArtist,
 				artists,
 				upcomingArtwork,

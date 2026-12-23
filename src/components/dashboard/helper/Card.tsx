@@ -1,9 +1,10 @@
 import styled from "styled-components";
-import { marisPic, location, loveIconWhite, timeIcon } from "../../../assets/dashboard";
-import { FlexIcon } from "./styles";
+import { Link } from "react-router-dom";
 import { dateDiff, formatDateByYear, numberWithCommas } from "../utils";
 import { editionLabel, isSoldOut } from "../utils/edition";
 import { TbCurrencyNaira } from "react-icons/tb";
+import Button from "../../ui/Button";
+import { color, font, mq, radius, space } from "../../../styles/tokens";
 
 export interface Artist {
 	id: string;
@@ -27,7 +28,7 @@ export interface Artist {
 }
 
 export interface Art {
-	id:string;
+	id: string;
 	artName: string;
 	description: string;
 	artistID: string;
@@ -78,391 +79,464 @@ type AProps = {
 	textColor?: string;
 	time?: string;
 	addToCart?: () => void;
-	icon?:string;
+	icon?: string;
 	onClick?: () => void;
 };
 
+const usableSrc = (src?: string | null): string => {
+	if (typeof src !== "string") {
+		return "";
+	}
+	const trimmed = src.trim();
+	if (!trimmed || trimmed === "null" || trimmed === "undefined") {
+		return "";
+	}
+	return trimmed;
+};
+
+const artistDisplayName = (artist?: Partial<Artist> | null): string => {
+	if (!artist) {
+		return "";
+	}
+	return [artist.firstname, artist.surname]
+		.filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+		.map((part) => part.trim())
+		.join(" ");
+};
+
+const artworkAlt = (artName?: string): string => {
+	const name = artName?.trim();
+	return name ? name : "Artwork";
+};
+
 export const Card = ({ image, title, onClick }: Props) => {
+	const src = usableSrc(image);
+	const label = title?.trim() ?? "";
+
 	return (
-		<CardContainer onClick={onClick}>
-			<CardImage src={image ? image : marisPic} alt="Card" />
-			<CardTitle>{title}</CardTitle>
-		</CardContainer>
+		<TileCard onClick={onClick} $clickable={Boolean(onClick)}>
+			<TileFrame>
+				{src ? <TileImage src={src} alt={label || "Gallery item"} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</TileFrame>
+			{label ? <TileTitle>{label}</TileTitle> : null}
+		</TileCard>
 	);
 };
 
+type GalleryTileProps = {
+	image: string;
+	title: string;
+	to?: string;
+	variant?: "category" | "portrait";
+};
+
+export const GalleryTile = ({ image, title, to, variant = "category" }: GalleryTileProps) => {
+	const src = usableSrc(image);
+	const label = title?.trim() ?? "";
+	const body = (
+		<>
+			<GalleryFrame $variant={variant}>
+				{src ? <GalleryImage src={src} alt="" $variant={variant} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</GalleryFrame>
+			{label ? <GalleryCaption>{label}</GalleryCaption> : null}
+		</>
+	);
+
+	if (to) {
+		return (
+			<GalleryLink to={to}>
+				{body}
+			</GalleryLink>
+		);
+	}
+
+	return <GalleryStatic>{body}</GalleryStatic>;
+};
+
 export const ArtCard = ({ data, viewDetail, textColor, addToCart, showCart }: CardProps) => {
-	const { artName, price, imageUrl, artist, artClass, createdAt } = data;
-	const { address, firstname } = artist;
+	const { artName, price, imageUrl, artist, artClass, category, createdAt } = data;
 	const soldOut = isSoldOut(data);
+	const name = artistDisplayName(artist);
+	const address = artist?.address?.trim() ?? "";
+	const src = usableSrc(imageUrl);
 
-	const Price = styled.span`
-		font-family: "Montserrat";
-		font-size: 24px;
-		font-weight: 500;
-		color: ${ textColor ? textColor : "#101828"};
-
-		@media (max-width: 768px) {
-			font-size: 18px;
-		}
-	`;
 	return (
 		<ArtCardContainer>
-			<CardImage src={imageUrl} alt="Card" />
-			<div onClick={viewDetail} style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artName}</CardName>
+			<ArtworkFrame onClick={viewDetail} $clickable={Boolean(viewDetail)}>
+				{src ? <ArtworkImage src={src} alt={artworkAlt(artName)} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</ArtworkFrame>
+			<MetaBlock onClick={viewDetail} $clickable={Boolean(viewDetail)}>
+				{artName?.trim() ? <CardName>{artName}</CardName> : null}
 				<ArtistInfo>
-					{showCart && (
-						<FlexIcon>
-							<Avatar src={marisPic} alt="Profile" />
-							<span>{firstname}</span>
-						</FlexIcon>
-					)}
-					{showCart ? (
-						<FlexIcon>
-							<img src={location} alt="Profile" />
-							<span>{address ? address : "Lagos"}</span>
-						</FlexIcon>
-					) : (
-						<FlexIcon>
-							<img src={timeIcon} alt="Time icon" />
-							<span>{formatDateByYear(createdAt)}</span>
-						</FlexIcon>
-					)}
+					{name ? <span>{name}</span> : null}
+					{showCart && address ? <span>{address}</span> : null}
+					{!showCart && createdAt ? <span>{formatDateByYear(createdAt)}</span> : null}
 				</ArtistInfo>
-				<FlexIcon>
+				{category?.trim() ? <Subtle>{category}</Subtle> : null}
+				<PriceRow>
 					<PriceLabel>Price</PriceLabel>
-					<span>
-						<TbCurrencyNaira />
-						<Price>{numberWithCommas(price)}</Price>
-					</span>
-				</FlexIcon>
-				<PriceLabel>{editionLabel(data)}</PriceLabel>
-			</div>
-			<TimeDiv>{showCart && !soldOut && <CartBtn onClick={addToCart}>Add to Cart</CartBtn>}</TimeDiv>
-			<TimeDiv>{showCart && soldOut && "Sold"}</TimeDiv>
-			<TimeDiv>{!showCart && artClass}</TimeDiv>
-			<LikeDiv>
-				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>10</span>
-			</LikeDiv>
+					<PriceValue $tone={textColor}>
+						<TbCurrencyNaira aria-hidden="true" />
+						{numberWithCommas(price)}
+					</PriceValue>
+				</PriceRow>
+				<Subtle>{editionLabel(data)}</Subtle>
+			</MetaBlock>
+			{showCart && !soldOut && addToCart ? (
+				<Button variant="ghost" size="sm" onClick={addToCart}>
+					Add to Cart
+				</Button>
+			) : null}
+			{showCart && soldOut ? <StatusNote>Sold</StatusNote> : null}
+			{!showCart && artClass?.trim() ? <StatusNote>{artClass}</StatusNote> : null}
 		</ArtCardContainer>
 	);
 };
 
 export const UpcomingAuctionCard = ({ data, onClick, whichBid, textColor, icon, time }: CardProps) => {
-	const { artName, price, imageUrl, artist, } = data;
-	const { address, firstname } = artist;
+	const { artName, price, imageUrl, artist } = data;
+	const name = artistDisplayName(artist);
+	const address = artist?.address?.trim() ?? "";
+	const src = usableSrc(imageUrl);
 
-	const Price = styled.span`
-		font-family: "Montserrat";
-		font-size: 24px;
-		font-weight: 500;
-		color: ${ textColor ? textColor : "#101828"};
-
-		@media (max-width: 768px) {
-			font-size: 18px;
-		}
-	`;
 	return (
-		<ArtCardContainer onClick={onClick}>
-			<CardImage src={imageUrl} alt="Card" />
-			<div onClick={onClick} style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artName}</CardName>
+		<ArtCardContainer onClick={onClick} $clickable={Boolean(onClick)}>
+			<ArtworkFrame $clickable={Boolean(onClick)}>
+				{src ? <ArtworkImage src={src} alt={artworkAlt(artName)} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</ArtworkFrame>
+			<MetaBlock $clickable={Boolean(onClick)}>
+				{artName?.trim() ? <CardName>{artName}</CardName> : null}
 				<ArtistInfo>
-					<FlexIcon>
-						<Avatar src={marisPic} alt="Profile" />
-						<span>{firstname}</span>
-					</FlexIcon>
-
-					<FlexIcon>
-						<img src={location} alt="Profile" />
-						<span>{address}</span>
-					</FlexIcon>
+					{name ? <span>{name}</span> : null}
+					{address ? <span>{address}</span> : null}
 				</ArtistInfo>
-				<FlexIcon>
+				<PriceRow>
 					<PriceLabel>{whichBid}</PriceLabel>
-					<span>
-						<TbCurrencyNaira style={{ color: `${textColor}` }} />
-						<Price>{numberWithCommas(price)}</Price>
-					</span>
-				</FlexIcon>
-			</div>
-
-			<TimeDiv>
-				<img src={icon} alt="Profile" style={{ color: "white" }} />
-				<span>{time}</span>
-			</TimeDiv>
-			<LikeDiv>
-				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>10</span>
-			</LikeDiv>
+					<PriceValue $tone={textColor}>
+						<TbCurrencyNaira aria-hidden="true" />
+						{numberWithCommas(price)}
+					</PriceValue>
+				</PriceRow>
+			</MetaBlock>
+			{time ? (
+				<StatusNote>
+					{icon ? <StatusIcon src={icon} alt="" /> : null}
+					<span>{time}</span>
+				</StatusNote>
+			) : null}
 		</ArtCardContainer>
 	);
 };
 
 export const AuctionCard = ({ data }: AProps) => {
 	const { startingPrice, artwork, status } = data;
-	console.log(startingPrice);
-	const { artName, imageUrl, artist } = artwork;
-	
-	const { address, firstname } = artist;
+	const { artName, imageUrl, artist, category } = artwork ?? ({} as Art);
+	const name = artistDisplayName(artist);
+	const address = artist?.address?.trim() ?? "";
+	const src = usableSrc(imageUrl);
 
-	const Price = styled.span`
-		font-family: "Montserrat";
-		font-size: 24px;
-		font-weight: 500;
-		color: "#101828";
-
-		@media (max-width: 768px) {
-			font-size: 18px;
-		}
-	`;
 	return (
 		<ArtCardContainer>
-			<CardImage src={imageUrl} alt="Card" />
-			<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artName}</CardName>
+			<ArtworkFrame>
+				{src ? <ArtworkImage src={src} alt={artworkAlt(artName)} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</ArtworkFrame>
+			<MetaBlock>
+				{artName?.trim() ? <CardName>{artName}</CardName> : null}
 				<ArtistInfo>
-					<FlexIcon>
-						<Avatar src={marisPic} alt="Profile" />
-						<span>{firstname}</span>
-					</FlexIcon>
-
-					<FlexIcon>
-						<img src={location} alt="Profile" />
-						<span>{address ? address : "Lagos"}</span>
-					</FlexIcon>
+					{name ? <span>{name}</span> : null}
+					{address ? <span>{address}</span> : null}
 				</ArtistInfo>
-				<FlexIcon>
+				{category?.trim() ? <Subtle>{category}</Subtle> : null}
+				<PriceRow>
 					<PriceLabel>Starting bid</PriceLabel>
-					<span>
-						<TbCurrencyNaira />
-						<Price>{numberWithCommas(startingPrice)}</Price>
-					</span>
-				</FlexIcon>
-			</div>
-
-			<TimeDiv>
-				<span>{status}</span>
-				{/* <img src={calendar} alt="Profile" style={{ color: "white" }} />
-				<span>{formatDate(startDate)}</span> - <span>{formatDate(endDate)}</span> */}
-			</TimeDiv>
-			<LikeDiv>
-				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>10</span>
-			</LikeDiv>
+					<PriceValue>
+						<TbCurrencyNaira aria-hidden="true" />
+						{numberWithCommas(startingPrice)}
+					</PriceValue>
+				</PriceRow>
+			</MetaBlock>
+			{status?.trim() ? <StatusNote>{status}</StatusNote> : null}
 		</ArtCardContainer>
 	);
 };
 
 export const LiveAuctionCard = ({ data, onClick, whichBid, textColor, icon }: AProps) => {
 	const { currentPrice, startDate, endDate, artwork } = data;
-	const { imageUrl, artist } = artwork;
-	const { address, firstname, surname } = artist;
-
+	const { imageUrl, artist, artName, category } = artwork ?? ({} as Art);
+	const name = artistDisplayName(artist);
+	const address = artist?.address?.trim() ?? "";
+	const src = usableSrc(imageUrl);
 	const timeLeft = dateDiff(startDate, endDate);
 
-	const Price = styled.span`
-		font-family: "Montserrat";
-		font-size: 24px;
-		font-weight: 500;
-		color: ${textColor ? textColor : "#101828"};
-
-		@media (max-width: 768px) {
-			font-size: 18px;
-		}
-	`;
 	return (
-		<ArtCardContainer onClick={onClick}>
-			<CardImage src={imageUrl} alt="Card" />
-			<div onClick={onClick} style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artwork?.artName}</CardName>
+		<ArtCardContainer onClick={onClick} $clickable={Boolean(onClick)}>
+			<ArtworkFrame $clickable={Boolean(onClick)}>
+				{src ? <ArtworkImage src={src} alt={artworkAlt(artName)} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</ArtworkFrame>
+			<MetaBlock $clickable={Boolean(onClick)}>
+				{artName?.trim() ? <CardName>{artName}</CardName> : null}
 				<ArtistInfo>
-					<FlexIcon>
-						<Avatar src={marisPic} alt="Profile" />
-						<span>{`${firstname} ${surname}`}</span>
-					</FlexIcon>
-
-					<FlexIcon>
-						<img src={location} alt="Profile" />
-						<span>{address}</span>
-						{/* <span>Lagos</span> */}
-					</FlexIcon>
+					{name ? <span>{name}</span> : null}
+					{address ? <span>{address}</span> : null}
 				</ArtistInfo>
-				<FlexIcon>
+				{category?.trim() ? <Subtle>{category}</Subtle> : null}
+				<PriceRow>
 					<PriceLabel>{whichBid}</PriceLabel>
-					<span>
-						<TbCurrencyNaira style={{ color: `${textColor}` }} />
-						<Price>{numberWithCommas(currentPrice)}</Price>
-					</span>
-				</FlexIcon>
-			</div>
-
-			<TimeDiv>
-				<img src={icon} alt="Profile" style={{ color: "white" }} />
-				<span>{timeLeft}</span>
-			</TimeDiv>
-			<LikeDiv>
-				<img src={loveIconWhite} alt="Profile" style={{ color: "white" }} />
-				<span>10</span>
-			</LikeDiv>
+					<PriceValue $tone={textColor}>
+						<TbCurrencyNaira aria-hidden="true" />
+						{numberWithCommas(currentPrice)}
+					</PriceValue>
+				</PriceRow>
+			</MetaBlock>
+			{timeLeft ? (
+				<StatusNote>
+					{icon ? <StatusIcon src={icon} alt="" /> : null}
+					<span>{timeLeft}</span>
+				</StatusNote>
+			) : null}
 		</ArtCardContainer>
 	);
 };
 
 export const CartCard = ({ data, textColor, onClick }: CardProps) => {
-	const { artName, price, imageUrl, artist } = data;
-	const { address, firstname, surname } = artist;
-	const Price = styled.span`
-		font-family: "Montserrat";
-		font-size: 24px;
-		font-weight: 500;
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		color: ${textColor ? textColor : "#101828"};
+	const { artName, price, imageUrl, artist, category } = data;
+	const name = artistDisplayName(artist);
+	const address = artist?.address?.trim() ?? "";
+	const src = usableSrc(imageUrl);
 
-		@media (max-width: 768px) {
-			font-size: 18px;
-		}
-	`;
 	return (
 		<ArtCardContainer>
-			<CardImage src={imageUrl} alt="Card" onClick={onClick} />
-			<div style={{ cursor: "pointer", display: "flex", flexDirection: "column", gap: "10px" }}>
-				<CardName>{artName}</CardName>
+			<ArtworkFrame onClick={onClick} $clickable={Boolean(onClick)}>
+				{src ? <ArtworkImage src={src} alt={artworkAlt(artName)} /> : <ArtworkPlaceholder aria-hidden="true" />}
+			</ArtworkFrame>
+			<MetaBlock>
+				{artName?.trim() ? <CardName>{artName}</CardName> : null}
 				<ArtistInfo>
-					<FlexIcon>
-						<Avatar src={marisPic} alt="Profile" />
-						<span>{`${firstname} ${surname}`}</span>
-					</FlexIcon>
-
-					<FlexIcon>
-						<img src={location} alt="Profile" />
-						<span>{address ? address : "Lagos"}</span>
-					</FlexIcon>
+					{name ? <span>{name}</span> : null}
+					{address ? <span>{address}</span> : null}
 				</ArtistInfo>
-				<FlexIcon>
+				{category?.trim() ? <Subtle>{category}</Subtle> : null}
+				<PriceRow>
 					<PriceLabel>Price</PriceLabel>
-					<span>
-						<TbCurrencyNaira />
-						<Price>{numberWithCommas(price)}</Price>
-					</span>
-				</FlexIcon>
-			</div>
+					<PriceValue $tone={textColor}>
+						<TbCurrencyNaira aria-hidden="true" />
+						{numberWithCommas(price)}
+					</PriceValue>
+				</PriceRow>
+			</MetaBlock>
 		</ArtCardContainer>
 	);
 };
 
-const CardContainer = styled.div`
-	/* width: 200px; */
-	border: 1px solid #ccc;
-	border-radius: 5px;
+const TileCard = styled.div<{ $clickable?: boolean }>`
+	border: 1px solid ${color.border};
+	border-radius: ${radius.md};
 	overflow: hidden;
-	cursor: pointer;
+	background: ${color.white};
+	cursor: ${({ $clickable }) => ($clickable ? "pointer" : "default")};
 `;
 
-const CardImage = styled.img`
+const TileFrame = styled.div`
+	background: ${color.mat};
+	aspect-ratio: 4 / 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+`;
+
+const TileImage = styled.img`
 	width: 100%;
-	height: 150px;
+	height: 100%;
 	object-fit: cover;
-	cursor: pointer;
 `;
 
-const CardTitle = styled.h3`
-	padding: 10px;
+const TileTitle = styled.h3`
+	padding: ${space.md} ${space.sm};
 	text-align: center;
-	font-size: 14px;
+	font-family: ${font.body};
+	font-size: ${font.size.sm};
+	font-weight: ${font.weight.medium};
+	color: ${color.charcoal};
+	line-height: ${font.line.tight};
 `;
 
-// Art Card Styles
-
-const ArtCardContainer = styled.div`
-	border-radius: 10px;
+const gallerySurface = `
+	display: block;
+	min-width: 0;
+	text-decoration: none;
+	color: ${color.charcoal};
+	background: ${color.ivory};
+	border: 1px solid ${color.border};
+	border-radius: ${radius.sm};
 	overflow: hidden;
-	/* cursor: pointer; */
-	position: relative;
+`;
+
+const GalleryLink = styled(Link)`
+	${gallerySurface}
+
+	&:hover {
+		border-color: ${color.gold};
+	}
+
+	&:focus-visible {
+		outline: 2px solid ${color.gold};
+		outline-offset: 3px;
+	}
+`;
+
+const GalleryStatic = styled.div`
+	${gallerySurface}
+`;
+
+const GalleryFrame = styled.div<{ $variant: "category" | "portrait" }>`
+	background: ${color.mat};
+	aspect-ratio: ${({ $variant }) => ($variant === "portrait" ? "3 / 4" : "4 / 3")};
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+`;
+
+const GalleryImage = styled.img<{ $variant: "category" | "portrait" }>`
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: ${({ $variant }) => ($variant === "portrait" ? "center top" : "center")};
+`;
+
+const GalleryCaption = styled.span`
+	display: block;
+	padding: ${space.md} ${space.sm} ${space.lg};
+	font-family: ${font.body};
+	font-size: ${font.size.sm};
+	font-weight: ${font.weight.medium};
+	color: ${color.charcoal};
+	line-height: ${font.line.tight};
+	text-align: left;
+`;
+
+const ArtCardContainer = styled.div<{ $clickable?: boolean }>`
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: ${space.md};
+	cursor: ${({ $clickable }) => ($clickable ? "pointer" : "default")};
+	min-width: 0;
 `;
 
-const Avatar = styled.img`
-	width: 15px;
-	height: 15px;
-	border-radius: 50%;
+const ArtworkFrame = styled.div<{ $clickable?: boolean }>`
+	background: ${color.mat};
+	border: 1px solid ${color.border};
+	border-radius: ${radius.sm};
+	min-height: 220px;
+	height: 280px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	cursor: ${({ $clickable }) => ($clickable ? "pointer" : "default")};
+
+	${mq.tablet} {
+		height: 300px;
+	}
+`;
+
+const ArtworkImage = styled.img`
+	max-width: 100%;
+	max-height: 100%;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+`;
+
+const ArtworkPlaceholder = styled.div`
+	width: 40%;
+	height: 40%;
+	border: 1px solid ${color.border};
+	background: ${color.ivory};
+`;
+
+const MetaBlock = styled.div<{ $clickable?: boolean }>`
+	display: flex;
+	flex-direction: column;
+	gap: ${space.sm};
+	min-width: 0;
+	cursor: ${({ $clickable }) => ($clickable ? "pointer" : "default")};
 `;
 
 const CardName = styled.h3`
-	font-size: 18px;
-	font-weight: 700;
-	color: #101828;
+	font-family: ${font.display};
+	font-size: ${font.size.lg};
+	font-weight: ${font.weight.medium};
+	color: ${color.charcoal};
+	line-height: ${font.line.tight};
 
-	@media (max-width: 768px) {
-		font-size: 12px;
+	${mq.tablet} {
+		font-size: ${font.size.xl};
 	}
 `;
 
 const ArtistInfo = styled.div`
 	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-size: 16px;
-	font-weight: 400;
-	color: #101828;
-	font-family: "Montserrat";
-	cursor: pointer;
-
-	@media (max-width: 768px) {
-		font-size: 10px;
-	}
+	flex-direction: column;
+	gap: ${space.xs};
+	font-family: ${font.body};
+	font-size: ${font.size.sm};
+	font-weight: ${font.weight.regular};
+	color: ${color.muted};
+	line-height: ${font.line.body};
 `;
 
-const LikeDiv = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 5px;
-	position: absolute;
-	top: 10px;
-	right: 10px;
-	color: #fff;
-	background-color: rgba(255, 255, 255, 0.16);
-	padding: 2px 4px 2px 4px;
-	border-radius: 6px;
-	font-size: 12px;
-	cursor: pointer;
+const Subtle = styled.span`
+	font-family: ${font.body};
+	font-size: ${font.size.xs};
+	color: ${color.muted};
+	letter-spacing: 0.04em;
 `;
 
-const TimeDiv = styled.div`
+const PriceRow = styled.div`
 	display: flex;
-	align-items: center;
-	gap: 5px;
-	position: absolute;
-	top: 10px;
-	left: 10px;
-	color: #fff;
-	//background-color: rgba(0, 0, 0, 0.8);
-	background-color: green;
-	padding: 2px 4px 2px 4px;
-	border-radius: 6px;
-	font-size: 12px;
+	align-items: baseline;
+	gap: ${space.sm};
+	flex-wrap: wrap;
 `;
 
 const PriceLabel = styled.span`
-	font-family: "Montserrat Alternates";
-	color: #888888;
+	font-family: ${font.body};
+	font-size: ${font.size.xs};
+	color: ${color.muted};
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+`;
 
-	@media (max-width: 768px) {
-		font-size: 10px;
+const PriceValue = styled.span<{ $tone?: string }>`
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-family: ${font.body};
+	font-size: ${font.size.md};
+	font-weight: ${font.weight.medium};
+	color: ${({ $tone }) => $tone || color.charcoal};
+
+	${mq.tablet} {
+		font-size: ${font.size.lg};
 	}
 `;
 
-const CartBtn = styled.button`
-	background-color: #fff;
-	border: 1px solid #101828;
-	border-radius: 5px;
-	padding: 5px;
-	font-size: 12px;
-	font-weight: 500;
-	color: #101828;
-	cursor: pointer;
+const StatusNote = styled.div`
+	display: inline-flex;
+	align-items: center;
+	gap: ${space.xs};
+	align-self: flex-start;
+	font-family: ${font.body};
+	font-size: ${font.size.xs};
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: ${color.gold};
+`;
+
+const StatusIcon = styled.img`
+	width: 12px;
+	height: 12px;
+	object-fit: contain;
 `;
